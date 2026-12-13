@@ -12,6 +12,7 @@ Before proposing or making changes:
 4. Check current official documentation when an API, framework convention, security behaviour or package version may have changed. Prefer official docs over memory or generated examples.
 
 ## 2. Read the relevant canonical specification:
+   
    `docs/PRODUCT_SPEC.md`,
    `docs/ARCHITECTURE.md`,
    `docs/DATA_MODEL.md`,

@@ -266,3 +266,14 @@ The feed and dashboard include a compact `Your representatives` / `Public office
 - Avoid maps and charts for the MVP directory. Text, dates and source links are sufficient.
 
 Follow `docs/CIVIC_DIRECTORY.md` for the mapping model, source and verification requirements, history timeline semantics and exact acceptance criteria.
+## Landing page: milestone 1 implementation notes
+
+Implemented in the landing page milestone (see DEC-011 to DEC-013 in `docs/DECISION_LOG.md`).
+
+**Section order on `/`:** hero (with a labelled, structure-only "What a report records" panel and a project-status notice), purpose, planned features, how it works (with a "Not open yet" notice), why the LGA is the boundary, **public offices serving your area** (directory introduction), privacy and trust principles, report lifecycle (labelled illustrative), FAQ, closing call to action, footer. The public offices introduction is an addition to the ten-item list above. It names the five office categories and the fields each entry will show, publishes no officeholder names, and states that coverage will be partial at first.
+
+**Navigation:** the public header links only to on-page anchors (`#how-it-works`, `#public-offices`, `#privacy-and-trust`, `#faq`) plus Sign in and Create an account. About, Terms, Help and Contact are not linked until those pages exist.
+
+**Placeholder routes:** `/auth/sign-in` and `/auth/sign-up` render an honest notice that authentication is not available. They have no form, are not indexed, and use the focused auth layout.
+
+**Content rules applied:** feature, privacy and directory copy describes planned or intended behaviour only. The footer is neutral, with no ownership, contact or legal claims.
