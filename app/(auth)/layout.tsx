@@ -1,27 +1,34 @@
 import type { ReactNode } from "react";
-import { SkipLink } from "@/components/layout/skip-link";
-import { Wordmark } from "@/components/layout/wordmark";
-import { Container } from "@/components/ui/container";
-import { TextLink } from "@/components/ui/text-link";
-import { routes } from "@/lib/routes";
+import Link from "next/link";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <SkipLink />
+      <a
+        href="#main"
+        className="sr-only fixed left-4 top-4 z-50 rounded-sm bg-canvas px-4 py-3 text-primary focus:not-sr-only"
+      >
+        Skip to main content
+      </a>
       <header className="border-b border-border bg-canvas">
-        <Container className="flex items-center justify-between gap-4 py-3">
-          <Wordmark />
-          <TextLink href={routes.home}>Back to home</TextLink>
-        </Container>
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+          <Link href="/" className="text-lg font-bold text-primary" aria-label="One Naija home">
+            One Naija
+          </Link>
+          <Link href="/" className="text-sm font-semibold text-primary">
+            Back to home
+          </Link>
+        </div>
       </header>
       <main id="main" className="flex-1">
-        <Container className="py-12 sm:py-16 lg:py-24">{children}</Container>
+        <div className="mx-auto max-w-[720px] px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
+          {children}
+        </div>
       </main>
       <footer className="border-t border-border">
-        <Container className="py-6 text-sm text-text-muted">
+        <div className="mx-auto max-w-[1200px] px-4 py-6 text-sm text-text-muted sm:px-6 lg:px-8">
           One Naija is in development. Authentication has not been built yet.
-        </Container>
+        </div>
       </footer>
     </>
   );
