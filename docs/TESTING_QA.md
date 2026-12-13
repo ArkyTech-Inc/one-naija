@@ -1,0 +1,160 @@
+# Testing and Quality Assurance — One Naija
+
+## 1. Quality objective
+
+A feature is accepted only when its expected behaviour, failure states, accessibility and security boundaries are tested. A page that renders successfully is not sufficient evidence that the feature is safe or production-ready.
+
+## 2. Test layers
+
+| Layer | What to test | Suggested tooling |
+|---|---|---|
+| Static | Formatting, lint, strict types | Existing formatter/linter and TypeScript. |
+| Unit | Validators, business rules, status transitions, formatters | Vitest or the existing unit runner. |
+| Component | Form behaviour, loading/error states, accessibility semantics | React Testing Library and axe where useful. |
+| Integration | DAL, Supabase queries, transaction functions, constraints | Local/test Supabase project; isolated test data. |
+| RLS/security | Cross-LGA read/write denial, role checks, protected profile fields | Automated SQL/API tests using distinct test identities. |
+| E2E | Sign-up/sign-in, onboarding, feed, report creation and issue timeline | Playwright. |
+| Accessibility | Keyboard, focus, screen reader semantics, contrast, zoom and responsive layout | axe checks plus manual testing. |
+| Performance | Bundle, feed pagination, query plans, Web Vitals, load behaviour | Browser tooling, `EXPLAIN ANALYZE`, controlled load test. |
+
+Use the repo's existing tools when suitable. Do not add multiple overlapping testing frameworks.
+
+## 3. Mandatory security test matrix
+
+Create separate test users and seed data for at least:
+
+- verified citizen A in LGA A;
+- verified citizen B in LGA B;
+- unverified user;
+- suspended user;
+- moderator with explicit role;
+- platform administrator with explicit role;
+- anonymous unauthenticated caller.
+
+Required assertions:
+
+| Scenario | Expected result |
+|---|---|
+| Citizen A reads LGA A report | Allowed if the report is published and otherwise visible. |
+| Citizen A reads LGA B report by guessed UUID | Denied/not found without leaking private existence. |
+| Citizen A inserts report with LGA B | Denied by server and RLS. |
+| Citizen A forges another user's `author_id` | Denied. |
+| Citizen A changes own `verified_lga_id` | Denied. |
+| Unverified user reads the protected feed | Denied. |
+| Unverified user submits a report | Denied. |
+| User alters a report's LGA after creation | Denied. |
+| Citizen from another LGA comments on report | Denied. |
+| Citizen changes report status to `resolved` | Denied unless an explicitly approved workflow permits it. |
+| Citizen requests moderator/admin data | Denied. |
+| Moderator moderates assigned content | Allowed only within assigned permissions and recorded in audit history. |
+| Unauthenticated request invokes a Server Action directly | Denied. |
+| Invalid payload or oversized text | Rejected with safe validation feedback. |
+| Rate-limit threshold exceeded | HTTP 429 or equivalent controlled result. |
+| Cached feed requested by another identity | No cross-user/LGA data leakage. |
+
+Test direct database API access, not only the rendered UI. RLS tests must exercise both positive and negative paths.
+
+## 4. Functional acceptance tests
+
+- Sign-up, email confirmation, sign-in, sign-out and password reset.
+- Verification pending/success/failure/support-required states.
+- Feed filtering by authenticated LGA.
+- Cursor pagination without duplicates or skipped rows under concurrent insertions where practical.
+- Report validation, persistence and confirmation after commit.
+- Case status changes with an immutable history event.
+- Moderation action does not masquerade as case resolution.
+- Abuse report creation and queue status.
+- Account update/deletion workflow and its foreign-key/storage consequences.
+- Safe retry after network failure and prevention of duplicate submission where practical.
+
+## 5. Accessibility acceptance tests
+
+Target WCAG 2.2 AA:
+
+- Complete core journeys using keyboard only.
+- Focus order is logical; focus is visible and not obscured.
+- All form inputs have visible programmatic labels.
+- Errors are announced and linked to fields; success messages are perceivable.
+- Dialogs, if present, manage focus correctly and return focus after closing.
+- Colour contrast meets the applicable text/UI contrast requirements.
+- Status uses text, not colour alone.
+- Page remains usable at 200% zoom and narrow viewport widths.
+- Reduced-motion preference is respected.
+- Screen-reader landmarks and headings make sense.
+- Touch targets are comfortably sized; aim for 44×44 CSS pixels.
+
+Automated axe checks are useful but do not replace manual keyboard and assistive-technology testing.
+
+## 6. Responsive and browser checks
+
+At minimum, test 360×800, 390×844, 768×1024, 1024×768 and 1440×900. Check:
+
+- no horizontal overflow;
+- nav remains operable;
+- form fields and buttons remain usable;
+- cards and issue metadata wrap correctly;
+- status labels remain visible;
+- sticky/fixed elements do not cover controls;
+- long titles, long LGA names and validation messages do not break layouts.
+
+Test current stable Chromium and at least one additional browser engine when feasible.
+
+## 7. Performance checks
+
+- Measure initial JavaScript and route-specific bundles.
+- Check images and external resources; remove non-essential requests.
+- Use query plans and realistic data volume to confirm indexes.
+- Measure P50/P95/P99 and error rates in an authorised test environment.
+- Check Web Vitals on real or representative mobile devices/network conditions.
+- Do not load-test production or a third-party service without explicit authorisation.
+- Do not state “supports millions” based on a development machine or a small test.
+
+## 8. Example local check sequence
+
+Use only scripts that exist in `package.json`; adapt to the chosen package manager:
+
+```bash
+npm run lint
+npm run typecheck
+npm run test
+npm run test:e2e
+npm run build
+```
+
+The commands above are an intended pattern, not a claim that these scripts already exist. Add documented scripts as part of the project setup and ensure CI invokes the same checks.
+
+## 9. Pull request / agent completion checklist
+
+- [ ] Requirement and acceptance criteria are clear.
+- [ ] Changes are focused and reviewed.
+- [ ] No secrets or real personal data are included.
+- [ ] Server-side validation and authorisation are present.
+- [ ] RLS and database constraints are updated and tested where relevant.
+- [ ] Positive and negative tests are included.
+- [ ] Responsive and accessibility checks are complete for UI changes.
+- [ ] Lint, type-check, tests and build results are reported accurately.
+- [ ] Migrations and documentation are included.
+- [ ] Cost/third-party implications are disclosed.
+
+## 10. Public officeholder directory and history tests
+
+Use reviewed fixtures with explicit provenance; do not use real citizen identity data.
+
+Mandatory cases:
+
+- An LGA resolves to the correct State Constituency, Federal Constituency and Senatorial District through effective-dated membership records.
+- An LGA does not resolve to an officeholder solely because names or place labels look similar.
+- Governor and Deputy Governor resolve from the state jurisdiction, not from a guessed LGA mapping.
+- A current term is displayed only when its verified interval covers the requested as-of date and the jurisdiction mapping is valid for that date.
+- Future candidate records are never displayed as incumbent officeholders.
+- A year-only start/end date is rendered with year-only precision; the UI does not invent a day or month.
+- An office with no verified current incumbent is shown as unconfirmed, not silently omitted or filled by a model guess.
+- Stale, provisional and disputed records are not rendered as confirmed current officeholders.
+- Multiple conflicting verified claims for a single-holder office are flagged for review, not arbitrarily resolved.
+- A period where a state, LGA or constituency did not yet exist is not rendered as a missing-person gap or backfilled with a fictional officeholder.
+- A period where an institution was suspended is distinguished from `archive record not found`.
+- A predecessor constituency is not assumed to be identical to a current constituency after a boundary change.
+- Every published term and historical event has at least one source link and a last-reviewed timestamp.
+- Public users can read published directory records but cannot create, alter, approve or delete directory terms/sources.
+- A user-submitted correction creates a review item and cannot directly change the published record.
+- Long history/source lists load only on the detail/history view; the feed query remains bounded and the compact directory does not cause mobile overflow.
