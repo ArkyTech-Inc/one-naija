@@ -1,0 +1,59 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { AppNavigation } from "@/components/layout/app-navigation";
+
+export default function AppLayout({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <a
+        href="#main"
+        className="sr-only fixed left-4 top-4 z-50 rounded-sm bg-canvas px-4 py-3 text-primary focus:not-sr-only"
+      >
+        Skip to main content
+      </a>
+      <div className="md:flex md:min-h-dvh">
+        <aside className="hidden w-[240px] shrink-0 border-r border-border bg-canvas md:flex md:flex-col">
+          <div className="border-b border-border px-5 py-4">
+            <Link href="/app/feed" className="text-lg font-bold text-primary">
+              One Naija
+            </Link>
+          </div>
+          <div className="flex-1 px-3 py-5">
+            <AppNavigation />
+          </div>
+          <div className="border-t border-border px-5 py-4 text-sm text-text-muted">
+            Location: not connected
+          </div>
+        </aside>
+
+        <div className="flex min-w-0 flex-1 flex-col pb-14 md:pb-0">
+          <header className="border-b border-border bg-canvas">
+            <div className="flex min-h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+              <Link href="/app/feed" className="font-bold text-primary md:hidden">
+                One Naija
+              </Link>
+              <p className="hidden text-sm text-text-muted md:block">
+                Application preview — authentication not connected
+              </p>
+              <Link
+                href="/app/reports/new"
+                className="inline-flex min-h-11 items-center justify-center rounded-sm bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover"
+              >
+                Report an issue
+              </Link>
+            </div>
+          </header>
+          <main id="main" className="flex-1">
+            <div className="mx-auto max-w-[1120px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+              {children}
+            </div>
+          </main>
+        </div>
+
+        <div className="fixed inset-x-0 bottom-0 z-40 md:hidden">
+          <AppNavigation mobile />
+        </div>
+      </div>
+    </>
+  );
+}

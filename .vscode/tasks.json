@@ -44,6 +44,57 @@
 			"command": "git --no-pager status --short; git --no-pager branch --show-current; git --no-pager diff --stat",
 			"isBackground": false,
 			"problemMatcher": []
+		},
+		{
+			"label": "Typecheck route foundation",
+			"type": "shell",
+			"command": "npm run typecheck",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Typecheck auth interfaces",
+			"type": "shell",
+			"command": "npm run typecheck",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Typecheck app shell",
+			"type": "shell",
+			"command": "npm run typecheck",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Lint Phase 1 frontend",
+			"type": "shell",
+			"command": "npm run lint",
+			"isBackground": false,
+			"problemMatcher": [
+				"$eslint-stylish"
+			]
+		},
+		{
+			"label": "Build Phase 1 frontend",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Start Phase 1 preview",
+			"type": "shell",
+			"command": "npm run dev",
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect final git changes",
+			"type": "shell",
+			"command": "git --no-pager status --short; git --no-pager diff --stat",
+			"isBackground": false,
+			"problemMatcher": []
 		}
 	]
 }
