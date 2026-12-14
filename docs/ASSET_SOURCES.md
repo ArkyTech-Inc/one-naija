@@ -10,8 +10,7 @@ Only assets listed here may be used on One Naija's public website.
 
 ## Attribution
 
-“Lagos street scene” by oneVillage Initiative is used under CC BY-SA 2.0. Source:
-https://commons.wikimedia.org/wiki/File:2008_street_Lagos_Nigeria_3057721743.jpg
+“Lagos street scene” by oneVillage Initiative is a 2008 photograph, used without modification under [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). [View the original Wikimedia Commons file](https://commons.wikimedia.org/wiki/File:2008_street_Lagos_Nigeria_3057721743.jpg).
 
 ## Review record
 

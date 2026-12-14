@@ -26,7 +26,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </div>
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col pb-14 md:pb-0">
+        <div className="flex min-w-0 flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
           <header className="border-b border-border bg-canvas">
             <div className="flex min-h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
               <Link href="/app/feed" className="font-bold text-primary md:hidden">
@@ -50,7 +50,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </main>
         </div>
 
-        <div className="fixed inset-x-0 bottom-0 z-40 md:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] md:hidden">
           <AppNavigation mobile />
         </div>
       </div>

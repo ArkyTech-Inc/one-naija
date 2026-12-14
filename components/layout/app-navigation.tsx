@@ -4,11 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const navigation = [
-  { href: "/app/dashboard", label: "Dashboard" },
-  { href: "/app/feed", label: "Local feed" },
-  { href: "/app/my-reports", label: "My reports" },
-  { href: "/app/representatives", label: "Public offices" },
-  { href: "/app/profile", label: "Profile" },
+  { href: "/app/dashboard", label: "Dashboard", mobileLabel: "Dashboard" },
+  { href: "/app/feed", label: "Local feed", mobileLabel: "Feed" },
+  { href: "/app/my-reports", label: "My reports", mobileLabel: "Reports" },
+  { href: "/app/representatives", label: "Public offices", mobileLabel: "Offices" },
+  { href: "/app/profile", label: "Profile", mobileLabel: "Profile" },
 ];
 
 export function AppNavigation({ mobile = false }: { mobile?: boolean }) {
@@ -26,12 +26,13 @@ export function AppNavigation({ mobile = false }: { mobile?: boolean }) {
             <Link
               key={item.href}
               href={item.href}
+              aria-label={item.label}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-14 items-center justify-center px-1 text-center text-xs font-semibold ${
+              className={`flex min-h-14 min-w-0 flex-1 items-center justify-center px-0.5 text-center text-[11px] font-semibold leading-tight ${
                 active ? "text-primary" : "text-text-muted"
               }`}
             >
-              {item.label}
+              {item.mobileLabel}
             </Link>
           );
         })}

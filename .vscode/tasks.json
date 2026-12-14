@@ -1,272 +1,40 @@
 {
-	"version": "2.0.0",
-	"tasks": [
-		{
-			"label": "Lint One Naija",
-			"type": "shell",
-			"command": "npm run lint",
-			"isBackground": false,
-			"problemMatcher": [
-				"$eslint-stylish"
-			]
-		},
-		{
-			"label": "Typecheck One Naija",
-			"type": "shell",
-			"command": "npm run typecheck",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Build One Naija",
-			"type": "shell",
-			"command": "npm run build",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Start One Naija dev server",
-			"type": "shell",
-			"command": "npm run dev",
-			"isBackground": true,
-			"problemMatcher": []
-		},
-		{
-			"label": "Check Next.js feedback instructions",
-			"type": "shell",
-			"command": "npx --no-install next internal agent-feedback-instructions",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Inspect Git status",
-			"type": "shell",
-			"command": "git --no-pager status --short; git --no-pager branch --show-current; git --no-pager diff --stat",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Typecheck route foundation",
-			"type": "shell",
-			"command": "npm run typecheck",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Typecheck auth interfaces",
-			"type": "shell",
-			"command": "npm run typecheck",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Typecheck app shell",
-			"type": "shell",
-			"command": "npm run typecheck",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Lint Phase 1 frontend",
-			"type": "shell",
-			"command": "npm run lint",
-			"isBackground": false,
-			"problemMatcher": [
-				"$eslint-stylish"
-			]
-		},
-		{
-			"label": "Build Phase 1 frontend",
-			"type": "shell",
-			"command": "npm run build",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Start Phase 1 preview",
-			"type": "shell",
-			"command": "npm run dev",
-			"isBackground": true,
-			"problemMatcher": []
-		},
-		{
-			"label": "Inspect final git changes",
-			"type": "shell",
-			"command": "git --no-pager status --short; git --no-pager diff --stat",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Inspect planning git state",
-			"type": "shell",
-			"command": "git --no-pager status --short; git --no-pager branch --show-current",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Check implementation git state",
-			"type": "shell",
-			"command": "git --no-pager status --short; git --no-pager branch --show-current",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Download geography source",
-			"type": "shell",
-			"command": "curl.exe -L \"https://raw.githubusercontent.com/afeibukun/nigerian-state-lgas-wards-polling-units/main/states-and-lgas.json\" -o \"C:\\Users\\motol\\.copilot\\session-state\\896aca67-885d-400b-8649-978a91ab7789\\files\\states-and-lgas.json\"",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Inspect geography source shape",
-			"type": "shell",
-			"command": "node -e \"const fs=require('fs');const p='C:\\\\Users\\\\motol\\\\.copilot\\\\session-state\\\\896aca67-885d-400b-8649-978a91ab7789\\\\files\\\\states-and-lgas.json';const d=JSON.parse(fs.readFileSync(p,'utf8'));console.log(Array.isArray(d),typeof d,Object.keys(d).slice(0,10));console.log(JSON.stringify(Array.isArray(d)?d.slice(0,2):Object.entries(d).slice(0,2),null,2).slice(0,3000));\"",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Inspect downloaded geography JSON",
-			"type": "shell",
-			"command": "node -e 'const fs=require(\"fs\");const p=\"C:/Users/motol/.copilot/session-state/896aca67-885d-400b-8649-978a91ab7789/files/states-and-lgas.json\";const d=JSON.parse(fs.readFileSync(p,\"utf8\"));console.log(Array.isArray(d),typeof d,Object.keys(d).slice(0,10));console.log(JSON.stringify(Array.isArray(d)?d.slice(0,2):Object.entries(d).slice(0,2),null,2).slice(0,3000));'",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Download detailed geography source",
-			"type": "shell",
-			"command": "curl.exe -L \"https://raw.githubusercontent.com/xosasx/nigerian-local-government-areas/master/lgas.json\" -o \"C:\\Users\\motol\\.copilot\\session-state\\896aca67-885d-400b-8649-978a91ab7789\\files\\lgas-detailed.json\"",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Inspect detailed geography source",
-			"type": "shell",
-			"command": "node -e 'const fs=require(\"fs\");const p=\"C:/Users/motol/.copilot/session-state/896aca67-885d-400b-8649-978a91ab7789/files/lgas-detailed.json\";const d=JSON.parse(fs.readFileSync(p,\"utf8\"));console.log(Array.isArray(d),d.length,typeof d,Object.keys(d).slice(0,5));console.log(JSON.stringify(Array.isArray(d)?d.slice(0,3):d,null,2).slice(0,3000));'",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Count geography source coverage",
-			"type": "shell",
-			"command": "node -e 'const fs=require(\"fs\");const d=JSON.parse(fs.readFileSync(\"C:/Users/motol/.copilot/session-state/896aca67-885d-400b-8649-978a91ab7789/files/lgas-detailed.json\",\"utf8\"));const m=new Map();for(const r of d){if(!m.has(r.state_name))m.set(r.state_name,[]);m.get(r.state_name).push(r.name)}console.log(\"states\",m.size,\"lgas\",d.length);console.log([...m.entries()].map(([k,v])=>k+\":\"+v.length).join(\"\\n\"));console.log(\"FCT\",[...m.keys()].filter(k=>/fct|abuja|federal/i.test(k)));'",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Calculate design contrast ratios",
-			"type": "shell",
-			"command": "node -e 'function lum(h){let c=h.match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]}function cr(a,b){let x=lum(a),y=lum(b);return ((Math.max(x,y)+.05)/(Math.min(x,y)+.05)).toFixed(2)}for(const [n,a,b] of [[\"text\",\"111827\",\"ffffff\"],[\"muted\",\"4b5563\",\"ffffff\"],[\"navy\",\"002d62\",\"ffffff\"],[\"teal-white\",\"ffffff\",\"0f766e\"],[\"teal-text\",\"075f5b\",\"edf7f5\"],[\"success\",\"166534\",\"ffffff\"],[\"warning\",\"854d0e\",\"ffffff\"],[\"danger\",\"991b1b\",\"ffffff\"],[\"info\",\"1e40af\",\"ffffff\"],[\"border\",\"6b7280\",\"ffffff\"],[\"yellow-navy\",\"f4b400\",\"002d62\"]])console.log(n,cr(a,b));'",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Calculate remaining contrast combinations",
-			"type": "shell",
-			"command": "node -e 'function lum(h){let c=h.match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]}function cr(a,b){let x=lum(a),y=lum(b);return ((Math.max(x,y)+.05)/(Math.min(x,y)+.05)).toFixed(2)}for(const [n,a,b] of [[\"border-neutral\",\"6b7280\",\"f3f5f7\"],[\"border-teal\",\"6b7280\",\"edf7f5\"],[\"success-neutral\",\"166534\",\"f3f5f7\"],[\"warning-neutral\",\"854d0e\",\"f3f5f7\"],[\"danger-neutral\",\"991b1b\",\"f3f5f7\"],[\"info-neutral\",\"1e40af\",\"f3f5f7\"],[\"navy-neutral\",\"002d62\",\"f3f5f7\"]])console.log(n,cr(a,b));'",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Download licensed landing photography",
-			"type": "shell",
-			"command": "mkdir -p public/images && curl.exe -L \"https://upload.wikimedia.org/wikipedia/commons/5/50/2008_street_Lagos_Nigeria_3057721743.jpg\" -o public/images/lagos-community.jpg",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Inspect FCT geography names",
-			"type": "shell",
-			"command": "node -e 'const fs=require(\"fs\");const d=JSON.parse(fs.readFileSync(\"C:/Users/motol/.copilot/session-state/896aca67-885d-400b-8649-978a91ab7789/files/lgas-detailed.json\",\"utf8\"));console.log(d.filter(r=>r.state_name===\"Federal Capital Territory\").map(r=>r.name).join(\"\\n\"));'",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Generate national geography TypeScript data",
-			"type": "shell",
-			"command": "node -e 'const fs=require(\"fs\");const src=JSON.parse(fs.readFileSync(\"C:/Users/motol/.copilot/session-state/896aca67-885d-400b-8649-978a91ab7789/files/lgas-detailed.json\",\"utf8\"));const slug=s=>s.normalize(\"NFKD\").toLowerCase().replace(/[^a-z0-9]+/g,\"-\").replace(/^-|-$\\/g,\"\");const states=new Map();for(const r of src){if(!states.has(r.state_name)){states.set(r.state_name,{id:\"ng-\"+slug(r.state_name),name:r.state_name=== \"Federal Capital Territory\"?\"Federal Capital Territory (FCT)\":r.state_name,code:r.state_name=== \"Federal Capital Territory\"?\"FCT\":r.state_code,kind:r.state_name=== \"Federal Capital Territory\"?\"fct\":\"state\"})}}const stateRows=[...states.values()].sort((a,b)=>a.name.localeCompare(b.name));const lgas=[];for(const r of src){const state=states.get(r.state_name);let name=r.name;if(r.state_name=== \"Federal Capital Territory\"&&r.name=== \"Abuja\")name=\"Abuja Municipal Area Council\";lgas.push({id:\"ng-\"+slug(r.state_name)+\"-\"+slug(name),stateId:state.id,name,kind:r.state_name=== \"Federal Capital Territory\"?\"area_council\":\"lga\"})}lgas.sort((a,b)=>a.stateId.localeCompare(b.stateId)||a.name.localeCompare(b.name));const text=\"export type GeographyKind = \\\"state\\\" | \\\"fct\\\";\\nexport type AdministrativeAreaKind = \\\"lga\\\" | \\\"area_council\\\";\\n\\nexport type StateOption = {\\n  id: string;\\n  name: string;\\n  code: string;\\n  kind: GeographyKind;\\n};\\n\\nexport type LgaOption = {\\n  id: string;\\n  stateId: string;\\n  name: string;\\n  kind: AdministrativeAreaKind;\\n};\\n\\nexport const GEOGRAPHY_DATASET_VERSION = \\\"2026-12-14.1\\\";\\n\\nexport const NIGERIAN_STATES: readonly StateOption[] = \"+JSON.stringify(stateRows,null,2)+\";\\n\\nexport const NIGERIAN_ADMINISTRATIVE_AREAS: readonly LgaOption[] = \"+JSON.stringify(lgas,null,2)+\";\\n\";fs.writeFileSync(\"lib/geography/reference-data.ts\",text);console.log(\"states\",stateRows.length,\"areas\",lgas.length,\"area councils\",lgas.filter(x=>x.kind=== \"area_council\").length);'",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Generate national geography reference data",
-			"type": "shell",
-			"command": "node -e 'const fs=require(\"fs\");const src=JSON.parse(fs.readFileSync(\"C:/Users/motol/.copilot/session-state/896aca67-885d-400b-8649-978a91ab7789/files/lgas-detailed.json\",\"utf8\"));const slug=s=>s.normalize(\"NFKD\").toLowerCase().replace(/[^a-z0-9]+/g,\"-\").replace(/^[-]+/,\"\").replace(/[-]+$/,\"\");const states=new Map();for(const r of src){if(!states.has(r.state_name)){states.set(r.state_name,{id:\"ng-\"+slug(r.state_name),name:r.state_name=== \"Federal Capital Territory\"?\"Federal Capital Territory (FCT)\":r.state_name,code:r.state_name=== \"Federal Capital Territory\"?\"FCT\":r.state_code,kind:r.state_name=== \"Federal Capital Territory\"?\"fct\":\"state\"})}}const stateRows=[...states.values()].sort((a,b)=>a.name.localeCompare(b.name));const lgas=[];for(const r of src){const state=states.get(r.state_name);let name=r.name;if(r.state_name=== \"Federal Capital Territory\"&&r.name=== \"Abuja\")name=\"Abuja Municipal Area Council\";lgas.push({id:\"ng-\"+slug(r.state_name)+\"-\"+slug(name),stateId:state.id,name,kind:r.state_name=== \"Federal Capital Territory\"?\"area_council\":\"lga\"})}lgas.sort((a,b)=>a.stateId.localeCompare(b.stateId)||a.name.localeCompare(b.name));const text=[\"export type GeographyKind = \\\"state\\\" | \\\"fct\\\";\",\"export type AdministrativeAreaKind = \\\"lga\\\" | \\\"area_council\\\";\",\"\",\"export type StateOption = {\",\"  id: string;\",\"  name: string;\",\"  code: string;\",\"  kind: GeographyKind;\",\"};\",\"\",\"export type LgaOption = {\",\"  id: string;\",\"  stateId: string;\",\"  name: string;\",\"  kind: AdministrativeAreaKind;\",\"};\",\"\",\"export const GEOGRAPHY_DATASET_VERSION = \\\"2026-12-14.1\\\";\",\"\",\"export const NIGERIAN_STATES: readonly StateOption[] = \"+JSON.stringify(stateRows,null,2)+\";\",\"\",\"export const NIGERIAN_ADMINISTRATIVE_AREAS: readonly LgaOption[] = \"+JSON.stringify(lgas,null,2)+\";\",\"\"].join(\"\\n\");fs.writeFileSync(\"lib/geography/reference-data.ts\",text);console.log(\"states\",stateRows.length,\"areas\",lgas.length,\"area councils\",lgas.filter(x=>x.kind=== \"area_council\").length);'",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Create geography module directory",
-			"type": "shell",
-			"command": "mkdir -p lib/geography",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Write national geography reference data",
-			"type": "shell",
-			"command": "node -e 'const fs=require(\"fs\");const src=JSON.parse(fs.readFileSync(\"C:/Users/motol/.copilot/session-state/896aca67-885d-400b-8649-978a91ab7789/files/lgas-detailed.json\",\"utf8\"));const slug=s=>s.normalize(\"NFKD\").toLowerCase().replace(/[^a-z0-9]+/g,\"-\").replace(/^[-]+/,\"\").replace(/[-]+$/,\"\");const states=new Map();for(const r of src){if(!states.has(r.state_name)){states.set(r.state_name,{id:\"ng-\"+slug(r.state_name),name:r.state_name=== \"Federal Capital Territory\"?\"Federal Capital Territory (FCT)\":r.state_name,code:r.state_name=== \"Federal Capital Territory\"?\"FCT\":r.state_code,kind:r.state_name=== \"Federal Capital Territory\"?\"fct\":\"state\"})}}const stateRows=[...states.values()].sort((a,b)=>a.name.localeCompare(b.name));const lgas=[];for(const r of src){const state=states.get(r.state_name);let name=r.name;if(r.state_name=== \"Federal Capital Territory\"&&r.name=== \"Abuja\")name=\"Abuja Municipal Area Council\";lgas.push({id:\"ng-\"+slug(r.state_name)+\"-\"+slug(name),stateId:state.id,name,kind:r.state_name=== \"Federal Capital Territory\"?\"area_council\":\"lga\"})}lgas.sort((a,b)=>a.stateId.localeCompare(b.stateId)||a.name.localeCompare(b.name));const text=[\"export type GeographyKind = \\\"state\\\" | \\\"fct\\\";\",\"export type AdministrativeAreaKind = \\\"lga\\\" | \\\"area_council\\\";\",\"\",\"export type StateOption = {\",\"  id: string;\",\"  name: string;\",\"  code: string;\",\"  kind: GeographyKind;\",\"};\",\"\",\"export type LgaOption = {\",\"  id: string;\",\"  stateId: string;\",\"  name: string;\",\"  kind: AdministrativeAreaKind;\",\"};\",\"\",\"export const GEOGRAPHY_DATASET_VERSION = \\\"2026-12-14.1\\\";\",\"\",\"export const NIGERIAN_STATES: readonly StateOption[] = \"+JSON.stringify(stateRows,null,2)+\";\",\"\",\"export const NIGERIAN_ADMINISTRATIVE_AREAS: readonly LgaOption[] = \"+JSON.stringify(lgas,null,2)+\";\",\"\"].join(\"\\n\");fs.writeFileSync(\"lib/geography/reference-data.ts\",text);console.log(\"states\",stateRows.length,\"areas\",lgas.length,\"area councils\",lgas.filter(x=>x.kind=== \"area_council\").length);'",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Typecheck registration geography implementation",
-			"type": "shell",
-			"command": "npm run typecheck",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Lint One Naija frontend refinement",
-			"type": "shell",
-			"command": "npm run lint",
-			"isBackground": false,
-			"problemMatcher": [
-				"$eslint-stylish"
-			]
-		},
-		{
-			"label": "Re-run lint frontend refinement",
-			"type": "shell",
-			"command": "npm run lint",
-			"isBackground": false,
-			"problemMatcher": [
-				"$eslint-stylish"
-			]
-		},
-		{
-			"label": "Run final typecheck frontend refinement",
-			"type": "shell",
-			"command": "npm run typecheck",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Build frontend refinement",
-			"type": "shell",
-			"command": "npm run build",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Validate national geography catalog counts",
-			"type": "shell",
-			"command": "node -e 'const fs=require(\"fs\");const d=JSON.parse(fs.readFileSync(\"C:/Users/motol/.copilot/session-state/896aca67-885d-400b-8649-978a91ab7789/files/lgas-detailed.json\",\"utf8\"));const states=new Set(d.map(r=>r.state_name));const fct=d.filter(r=>r.state_name===\"Federal Capital Territory\");console.log(`jurisdictions=${states.size} cataloguedAdministrativeAreas=${d.length} fctAreaCouncils=${fct.length}`);'",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Inspect final frontend refinement changes",
-			"type": "shell",
-			"command": "git --no-pager status --short; git --no-pager diff --stat",
-			"isBackground": false,
-			"problemMatcher": []
-		},
-		{
-			"label": "Run final Next.js feedback pass",
-			"type": "shell",
-			"command": "npx --no-install next internal agent-feedback-instructions",
-			"isBackground": false,
-			"problemMatcher": []
-		}
-	]
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Lint",
+      "type": "shell",
+      "command": "npm run lint",
+      "problemMatcher": ["$eslint-stylish"],
+      "group": "test"
+    },
+    {
+      "label": "Typecheck",
+      "type": "shell",
+      "command": "npm run typecheck",
+      "problemMatcher": ["$tsc"],
+      "group": "test"
+    },
+    {
+      "label": "Build",
+      "type": "shell",
+      "command": "npm run build",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Validate geography",
+      "type": "shell",
+      "command": "npm run validate:geography",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "Start development server",
+      "type": "shell",
+      "command": "npm run dev",
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
 }

@@ -8,12 +8,14 @@ export type StateOption = {
   kind: GeographyKind;
 };
 
-export type LgaOption = {
+export type AdministrativeAreaOption = {
   id: string;
   stateId: string;
   name: string;
   kind: AdministrativeAreaKind;
 };
+
+export type LgaOption = AdministrativeAreaOption;
 
 export const GEOGRAPHY_DATASET_VERSION = "2026-12-14.1";
 
@@ -242,7 +244,7 @@ export const NIGERIAN_STATES: readonly StateOption[] = [
   }
 ];
 
-export const NIGERIAN_ADMINISTRATIVE_AREAS: readonly LgaOption[] = [
+export const NIGERIAN_ADMINISTRATIVE_AREAS: readonly AdministrativeAreaOption[] = [
   {
     "id": "ng-abia-aba-north",
     "stateId": "ng-abia",

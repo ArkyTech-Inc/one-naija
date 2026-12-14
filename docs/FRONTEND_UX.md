@@ -85,11 +85,11 @@ Authentication screens use a focused form layout and must retain links back to t
 The registration interface collects full name, email, password, State/FCT and LGA/Area Council. Geography values come from an asynchronous `GeographyProvider`:
 
 - `getStates(): Promise<StateOption[]>`
-- `getLgasByStateId(stateId): Promise<LgaOption[]>`
+- `getLgasByStateId(stateId): Promise<AdministrativeAreaOption[]>` (the provider method is retained for compatibility; its result may contain LGAs or Area Councils)
 
 The initial provider reads reviewed local reference data. The registration form must not contain hard-coded Nigerian state or administrative-area lists. A later provider may read Supabase reference data without rewriting the form.
 
-Selecting a state loads or resets its dependent LGAs. In the FCT, label the second field "LGA / Area Council" and return the six Area Councils (`Abaji`, `Abuja Municipal Area Council`, `Bwari`, `Gwagwalada`, `Kuje` and `Kwali`) as `area_council` records rather than LGAs.
+Selecting a state loads or resets its dependent administrative areas. In the FCT, label the second field "LGA / Area Council" and return the six Area Councils (`Abaji`, `Abuja Municipal Area Council`, `Bwari`, `Gwagwalada`, `Kuje` and `Kwali`) as `area_council` records rather than LGAs. The generic result type is `AdministrativeAreaOption`; `LgaOption` remains an alias for callers relying on the existing type name. Preserve the current stable IDs and `getLgasByStateId` provider method until an approved API change.
 
 The location notice must state that the selection helps organise participation and does not prove residency or identity. It must not unlock the verified feed or imply account creation is verification.
 

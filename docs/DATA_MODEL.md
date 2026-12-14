@@ -14,13 +14,11 @@
 
 ### Physical geography
 
-Use a normalised hierarchy:
+Use a normalised physical-geography hierarchy:
 
 ```text
-State
-  └── LGA
-       └── Ward
-            └── Polling Unit
+State ── LGA ── Ward ── Polling Unit
+FCT ── Area Council ── Ward ── Polling Unit
 ```
 
 Suggested reference tables:
@@ -34,20 +32,36 @@ Suggested reference tables:
 
 Reference data must include source, import date and version in the seed/import process. Do not scrape, guess or silently normalise official geographic names. Validate the source and licensing/usage terms.
 
+### Proposed future reference model — approval required
+
+The local catalog has 37 jurisdictions (36 states and the FCT) and 774 administrative areas: 768 state LGAs and six FCT Area Councils. Calling every item an LGA is inaccurate, and an LGA-only profile foreign key cannot represent an FCT resident's Area Council.
+
+For a future database integration, propose one `administrative_areas` table with:
+
+- `id UUID PRIMARY KEY` as the database identifier;
+- `source_key TEXT UNIQUE NOT NULL` to retain the current stable catalog IDs (for example, `ng-lagos-ikeja`);
+- `parent_id UUID NULL REFERENCES administrative_areas(id)`;
+- `area_type` constrained to `state`, `fct`, `lga`, `area_council`, `ward` or `polling_unit`;
+- `name`, optional `official_code`, source/provenance, and active/version metadata.
+
+The hierarchy and allowed parent/child types must be constrained: `state → lga → ward → polling_unit` and `fct → area_council → ward → polling_unit`. Use a composite foreign key or equivalent database constraint to enforce parent/child types. Representation jurisdictions remain separate entities and must not be encoded as administrative-area types.
+
+For user membership, propose replacing `verified_lga_id REFERENCES lgas(id)` with `verified_area_id REFERENCES administrative_areas(id)`, constrained to `area_type IN ('lga', 'area_council')`. Enforce the referenced type with a composite foreign key from `(verified_area_id, verified_area_type)` to a unique `(id, area_type)` key, and constrain `verified_area_type` to `lga` or `area_council`. This accurately covers both State LGAs and FCT Area Councils. The UI/provider may continue exposing the current catalog IDs; a `source_key` mapping preserves them while database UUIDs remain internal.
+
+**This is a proposal, not an approved database-specification change.** The current table and `verified_lga_id` suggestions below remain unchanged until the product owner approves a decision. Do not create a Supabase migration or database implementation from this proposal alone.
+
 ### National reference-data baseline
 
 The frontend milestone uses a local, source-attributed catalog covering:
 
-- 36 states
-- Federal Capital Territory as a distinct `fct` jurisdiction
-- all 774 state LGAs and FCT Area Councils in the catalog
-- six FCT Area Councils
+- 36 states and Federal Capital Territory as a distinct `fct` jurisdiction (37 jurisdictions total)
+- 768 state LGAs and six FCT Area Councils (774 administrative areas total)
 
 Dataset version: `2026-12-14.1`.
 
-Initial source: `xosasx/nigerian-local-government-areas`, MIT-licensed GitHub dataset, snapshot downloaded 14 December 2026. The source contains 774 LGA rows with Nigerian state names, codes and Wikidata identifiers. It is a community reference dataset, not a declaration of official status or boundary review.
+Initial source: `xosasx/nigerian-local-government-areas`, MIT-licensed GitHub dataset, snapshot downloaded 14 December 2026. The source contains 774 rows, comprising 768 state LGA records and six FCT Area Council records, with Nigerian state names, codes and Wikidata identifiers. It is a community reference dataset, not a declaration of official status or boundary review.
 
-The FCT is normalised in the application catalog with six `area_council` rows: Abaji, Abuja Municipal Area Council, Bwari, Gwagwalada, Kuje and Kwali. The source row named `Abuja` is expanded for the registration label to `Abuja Municipal Area Council`; this is an administrative-label expansion, not a different geographic unit.
+The FCT is represented in the application catalog with six `area_council` rows: Abaji, Abuja Municipal Area Council, Bwari, Gwagwalada, Kuje and Kwali. The source row named `Abuja` is expanded for the registration label to `Abuja Municipal Area Council`; this is an administrative-label expansion, not a different geographic unit.
 
 Before production use, a Nigerian official or appropriately licensed authoritative source must confirm names, state/FCT distinctions, official codes and future boundary changes. Supabase reference tables remain the future source of truth. The local catalog must be replaced through the asynchronous provider interface, not duplicated in form components.
 

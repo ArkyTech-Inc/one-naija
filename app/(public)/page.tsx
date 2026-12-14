@@ -71,6 +71,24 @@ export default function HomePage() {
                 className="h-auto w-full"
                 priority
               />
+              <p className="px-5 pt-4 text-xs text-text-muted">
+                Photo by oneVillage Initiative (2008), used without modification under{" "}
+                <a
+                  href="https://creativecommons.org/licenses/by-sa/2.0/"
+                  className="font-medium text-primary underline"
+                  rel="license"
+                >
+                  CC BY-SA 2.0
+                </a>
+                .{" "}
+                <a
+                  href="https://commons.wikimedia.org/wiki/File:2008_street_Lagos_Nigeria_3057721743.jpg"
+                  className="font-medium text-primary underline"
+                >
+                  View on Wikimedia Commons
+                </a>
+                .
+              </p>
               <div className="p-5">
                 <p className="text-sm font-semibold text-accent-strong">Development status</p>
                 <p className="mt-2 text-sm text-text-muted">

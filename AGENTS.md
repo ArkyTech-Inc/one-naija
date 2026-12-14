@@ -11,19 +11,7 @@ Before proposing or making changes:
 3. Inspect the repository, current package versions, lockfile, scripts, existing migrations and current code. Do not assume the repository is empty or that the specifications have already been implemented.
 4. Check current official documentation when an API, framework convention, security behaviour or package version may have changed. Prefer official docs over memory or generated examples.
 
-## 2. Read the relevant canonical specification:
-   
-   `docs/PRODUCT_SPEC.md`,
-   `docs/ARCHITECTURE.md`,
-   `docs/DATA_MODEL.md`,
-   `docs/SECURITY_PRIVACY.md`,
-   `docs/DESIGN.md`,
-   `docs/FRONTEND_UX.md`,
-   `docs/ENGINEERING_STANDARDS.md`
-   or `docs/TESTING_QA.md`.
-
-
-## 3. Product and architecture invariants
+## 2. Product and architecture invariants
 
 - One Naija is a civic engagement and reporting product, not a political campaign, party platform or public social network.
 - The product has two distinct experiences: a public landing/information website and a protected authenticated civic application. The landing page explains the mission, features, how it works and privacy; it is not a login-only splash screen.
@@ -40,7 +28,7 @@ Before proposing or making changes:
 - Identity verification is an unresolved external/legal dependency. Never implement production NIN collection, NIN hashing or a fake verification shortcut. See `docs/SECURITY_PRIVACY.md`.
 - No service-role key, private secret, provider credential or raw identity data may enter client code, logs, screenshots, tests committed with real values or repository history.
 
-## 4. Design invariants
+## 3. Design invariants
 
 - Follow `docs/DESIGN.md` and `docs/FRONTEND_UX.md` exactly unless the user approves a change. Preserve the separation between the public marketing/information layout, authentication/onboarding layout and protected application layout.
 - Design mobile-first for low-bandwidth devices, then enhance for tablet and desktop.
@@ -50,7 +38,7 @@ Before proposing or making changes:
 - Every interaction needs loading, success, error, empty and disabled states where applicable.
 - Meet WCAG 2.2 AA as a target; do not rely on colour alone to communicate meaning.
 
-## 5. Engineering rules
+## 4. Engineering rules
 
 - Use the existing lockfile's package manager. Never mix npm, pnpm, Yarn or Bun lockfiles.
 - Use TypeScript strict mode. Avoid `any`; use `unknown` and narrow it when necessary.
@@ -65,7 +53,7 @@ Before proposing or making changes:
 - Use an atomic database function/transaction for invariants that span multiple writes. Do not pretend multiple independent Supabase requests form one transaction.
 - Do not silently loosen RLS to make a failing feature work.
 
-## 6. Work method
+## 5. Work method
 
 For any task that is more than a trivial edit, first provide:
 
@@ -79,7 +67,7 @@ Then implement the smallest complete vertical slice. Keep changes focused. Do no
 
 If a requirement conflicts with a canonical document, stop and identify the conflict. Recommend a resolution; do not silently choose a new architecture. Once approved, update `docs/DECISION_LOG.md` and the affected document.
 
-## 7. Verification and honesty
+## 6. Verification and honesty
 
 - Run relevant lint, type-check, unit, integration, RLS and build checks available in the repository.
 - Add or update tests for changed behaviour, including negative/unauthorised cases.
@@ -88,14 +76,14 @@ If a requirement conflicts with a canonical document, stop and identify the conf
 - Never fabricate test output, benchmark numbers, user counts, provider access, completed integrations or deployment status.
 - If a check cannot run, explain why and provide the command needed to run it.
 
-## 8. Cost and dependency discipline
+## 7. Cost and dependency discipline
 
 - Prefer built-in platform capabilities and small, maintained dependencies.
 - Do not introduce paid services or assume a free plan will remain available or sufficient.
 - Before any service that can incur charges is added, identify the feature, alternatives, free-tier limitation, likely cost trigger and request approval.
 - Do not send One Naija user data to an external AI/moderation/analytics service without an explicit privacy assessment and approval.
 
-## 9. Definition of done
+## 8. Definition of done
 
 A change is not done until its acceptance criteria are met, relevant tests are added and run, security implications are addressed, the UI follows the design contract, and documentation is updated where behaviour or architecture changed.
 

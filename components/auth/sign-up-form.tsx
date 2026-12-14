@@ -8,7 +8,10 @@ import {
   localGeographyProvider,
   type GeographyProvider,
 } from "@/lib/geography/provider";
-import type { LgaOption, StateOption } from "@/lib/geography/reference-data";
+import type {
+  AdministrativeAreaOption,
+  StateOption,
+} from "@/lib/geography/reference-data";
 
 type SignUpFormProps = {
   provider?: GeographyProvider;
@@ -20,7 +23,7 @@ type FormErrors = Partial<
 
 export function SignUpForm({ provider = localGeographyProvider }: SignUpFormProps) {
   const [states, setStates] = useState<readonly StateOption[]>([]);
-  const [areas, setAreas] = useState<readonly LgaOption[]>([]);
+  const [areas, setAreas] = useState<readonly AdministrativeAreaOption[]>([]);
   const [stateId, setStateId] = useState("");
   const [areaId, setAreaId] = useState("");
   const [loadingStates, setLoadingStates] = useState(true);

@@ -1,4 +1,4 @@
-import type { LgaOption, StateOption } from "./reference-data";
+import type { AdministrativeAreaOption, StateOption } from "./reference-data";
 import {
   GEOGRAPHY_DATASET_VERSION,
   NIGERIAN_ADMINISTRATIVE_AREAS,
@@ -7,7 +7,9 @@ import {
 
 export type GeographyProvider = {
   getStates: () => Promise<readonly StateOption[]>;
-  getLgasByStateId: (stateId: string) => Promise<readonly LgaOption[]>;
+  getLgasByStateId: (
+    stateId: string,
+  ) => Promise<readonly AdministrativeAreaOption[]>;
 };
 
 export const localGeographyProvider: GeographyProvider = {

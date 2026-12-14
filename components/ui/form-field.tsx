@@ -31,7 +31,7 @@ export function FormField({
         id={id}
         aria-describedby={describedBy}
         aria-invalid={error ? "true" : undefined}
-        className="min-h-11 w-full rounded-sm border border-border bg-canvas px-3 py-2 text-text placeholder:text-text-muted disabled:bg-surface-muted disabled:text-text-muted"
+        className="min-h-11 w-full rounded-sm border border-border-strong bg-canvas px-3 py-2 text-text placeholder:text-text-muted disabled:bg-surface-muted disabled:text-text-muted"
         {...props}
       />
       {error ? (

@@ -116,6 +116,7 @@ Use only scripts that exist in `package.json`; adapt to the chosen package manag
 ```bash
 npm run lint
 npm run typecheck
+npm run validate:geography
 npm run test
 npm run test:e2e
 npm run build

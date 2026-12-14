@@ -146,7 +146,7 @@ Copy this block for each new decision:
 - **Date:** 2026-12-14
 - **Decision owner:** Project owner
 - **Context:** Registration needs location context nationally, while identity verification remains unimplemented.
-- **Decision:** Cover all 36 states, the FCT and all 774 catalogued state LGAs/FCT administrative areas. Use `State / FCT` and `LGA / Area Council`. Maintain FCT rows as `area_council` records. Use an asynchronous `GeographyProvider` with `getStates()` and `getLgasByStateId()` from the beginning. The local provider is replaceable without rewriting the registration form.
+- **Decision:** Cover all 36 states, the FCT and all 774 catalogued administrative areas (768 state LGAs and six FCT Area Councils). Use `State / FCT` and `LGA / Area Council`. Maintain FCT rows as `area_council` records. Use an asynchronous `GeographyProvider` with `getStates()` and `getLgasByStateId()` from the beginning. The local provider is replaceable without rewriting the registration form.
 - **Consequences:** The catalog is source-attributed and versioned locally. Selection remains non-authoritative and cannot verify residency or unlock a feed. Future Supabase reference tables must use reviewed source data.
 - **Revisit when:** An authoritative Nigerian dataset, official codes or boundary review is approved.
 - **References:** `docs/DATA_MODEL.md`
@@ -159,3 +159,15 @@ Copy this block for each new decision:
 - **Decision:** Backend preparation will use Next.js 16 `proxy.ts`, not deprecated `middleware.ts`. `proxy.ts` may route or forward session context but is never the authorization boundary.
 - **Consequences:** Server-side DAL functions resolve identity and eligibility, while PostgreSQL RLS independently enforces row access. This milestone does not add Supabase, Auth, proxy.ts, migrations or secrets.
 - **Revisit when:** Supabase SSR integration is approved for implementation.
+
+### DEC-017 — Proposed generic administrative-area reference model
+
+- **Status:** Proposed — approval required before database implementation
+- **Date:** 2026-12-14
+- **Context:** The local catalog contains 768 state LGAs and six FCT Area Councils. Treating all 774 records as LGAs makes the `LgaOption`/`area_council` distinction and the proposed `verified_lga_id` relationship inconsistent.
+- **Options considered:** Keep separate `lgas` and Area Council reference tables; or use one typed administrative-area reference table with explicit parent relationships.
+- **Recommendation:** Use `administrative_areas` with stable source keys, an `area_type`, and validated parent relationships. Point a future verified-membership relationship to an administrative-area row constrained to `lga` or `area_council`. Keep representation jurisdictions separate.
+- **Compatibility:** Preserve the existing catalog IDs and `getLgasByStateId` provider API for now; expose the generic `AdministrativeAreaOption` type while retaining `LgaOption` as a compatibility alias.
+- **Consequences:** Correctly models FCT membership and permits a later stable mapping from local IDs to database UUIDs. The current schema proposal remains unchanged until this decision is accepted; no migration is authorised by this proposal.
+- **Revisit when:** The product owner approves or rejects the proposed future database model.
+- **References:** `docs/DATA_MODEL.md`, `docs/FRONTEND_UX.md`, and `docs/THIRD_PARTY_NOTICES.md`.
