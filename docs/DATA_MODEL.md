@@ -34,6 +34,23 @@ Suggested reference tables:
 
 Reference data must include source, import date and version in the seed/import process. Do not scrape, guess or silently normalise official geographic names. Validate the source and licensing/usage terms.
 
+### National reference-data baseline
+
+The frontend milestone uses a local, source-attributed catalog covering:
+
+- 36 states
+- Federal Capital Territory as a distinct `fct` jurisdiction
+- all 774 state LGAs and FCT Area Councils in the catalog
+- six FCT Area Councils
+
+Dataset version: `2026-12-14.1`.
+
+Initial source: `xosasx/nigerian-local-government-areas`, MIT-licensed GitHub dataset, snapshot downloaded 14 December 2026. The source contains 774 LGA rows with Nigerian state names, codes and Wikidata identifiers. It is a community reference dataset, not a declaration of official status or boundary review.
+
+The FCT is normalised in the application catalog with six `area_council` rows: Abaji, Abuja Municipal Area Council, Bwari, Gwagwalada, Kuje and Kwali. The source row named `Abuja` is expanded for the registration label to `Abuja Municipal Area Council`; this is an administrative-label expansion, not a different geographic unit.
+
+Before production use, a Nigerian official or appropriately licensed authoritative source must confirm names, state/FCT distinctions, official codes and future boundary changes. Supabase reference tables remain the future source of truth. The local catalog must be replaced through the asynchronous provider interface, not duplicated in form components.
+
 ### Political and institutional jurisdictions
 
 A federal constituency, senatorial district or state constituency is not always a single parent in the physical hierarchy. Model these separately:

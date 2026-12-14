@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -60,25 +61,23 @@ export default function HomePage() {
                 </Link>
               </div>
             </div>
-            <aside
-              aria-label="Project status"
-              className="border border-border bg-canvas p-5"
-            >
-              <h2 className="text-h3 font-semibold">Development status</h2>
-              <p className="mt-3 text-sm text-text-muted">
-                Accounts, identity verification and constituency feeds are not open yet.
-                Public officeholder names are not published on this page.
-              </p>
-              <dl className="mt-5 space-y-4 text-sm">
-                <div>
-                  <dt className="font-semibold">Report location</dt>
-                  <dd className="mt-1 text-text-muted">Linked to a verified LGA, not freely selected text</dd>
-                </div>
-                <div>
-                  <dt className="font-semibold">Case progress</dt>
-                  <dd className="mt-1 text-text-muted">Acknowledged and resolved are different states</dd>
-                </div>
-              </dl>
+            <aside aria-label="Community context and project status" className="overflow-hidden border border-border bg-canvas">
+              <Image
+                src="/images/lagos-community.jpg"
+                alt="A Lagos street scene showing daily community life"
+                width={1600}
+                height={1200}
+                sizes="(max-width: 1024px) 100vw, 390px"
+                className="h-auto w-full"
+                priority
+              />
+              <div className="p-5">
+                <p className="text-sm font-semibold text-accent-strong">Development status</p>
+                <p className="mt-2 text-sm text-text-muted">
+                  Accounts, identity verification and constituency feeds are not open yet.
+                  Public officeholder names are not published on this page.
+                </p>
+              </div>
             </aside>
           </div>
         </div>
@@ -130,7 +129,7 @@ export default function HomePage() {
         </p>
       </section>
 
-      <section className="border-y border-border" aria-labelledby="location-heading">
+      <section className="border-y border-border bg-surface-teal" aria-labelledby="location-heading">
         <div className={sectionClass}>
           <h2 id="location-heading" className="text-h2 font-bold">Why the LGA is the boundary</h2>
           <p className="mt-4 max-w-[760px] text-text-muted">
@@ -179,7 +178,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className={sectionClass} aria-labelledby="lifecycle-heading">
+      <section className="border-y border-border bg-surface-warm" aria-labelledby="lifecycle-heading">
+        <div className={sectionClass}>
         <h2 id="lifecycle-heading" className="text-h2 font-bold">What a report lifecycle looks like</h2>
         <p className="mt-3 text-sm text-text-muted">
           Illustrative example only. A report can remain unacknowledged and One Naija cannot guarantee a government response.
@@ -197,6 +197,7 @@ export default function HomePage() {
             </li>
           ))}
         </ol>
+        </div>
       </section>
 
       <section id="faq" className="border-y border-border bg-surface-muted" aria-labelledby="faq-heading">

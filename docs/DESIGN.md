@@ -34,18 +34,53 @@ Treat these values as the initial project-owned design system. If user testing o
 |---|---|---|
 | `--color-canvas` | `#FFFFFF` | Main page surface. |
 | `--color-surface-muted` | `#F3F5F7` | Section backgrounds, subtle panels, table striping. |
+| `--color-surface-teal` | `#EDF7F5` | Civic, educational and location-explanation sections. |
+| `--color-surface-warm` | `#F8F7F4` | Subtle warm-neutral section alternation. |
 | `--color-text` | `#111827` | Primary text. |
 | `--color-text-muted` | `#4B5563` | Secondary text, metadata. |
 | `--color-border` | `#D1D5DB` | Dividers, input borders, card outlines. |
+| `--color-border-strong` | `#6B7280` | Form controls and meaningful UI boundaries. |
 | `--color-primary` | `#002D62` | Primary actions, links and selected navigation. |
 | `--color-primary-hover` | `#001F46` | Hover/active primary state. |
-| `--color-focus` | `#F4B400` | Visible keyboard focus indicator. |
+| `--color-accent` | `#0F766E` | Restrained secondary actions and civic accents. |
+| `--color-accent-hover` | `#0B5F5B` | Teal hover/active state. |
+| `--color-accent-strong` | `#075F5B` | Teal text on pale teal surfaces. |
+| `--color-focus` | `#F4B400` | Keyboard focus indicator on navy surfaces. |
 | `--color-success` | `#166534` | Success text/state. |
 | `--color-warning` | `#854D0E` | Warning text/state. |
 | `--color-danger` | `#991B1B` | Error/destructive state. |
 | `--color-info` | `#1E40AF` | Informational state. |
 
 Do not communicate status by colour alone. Pair colour with a concise text label and, where useful, a non-decorative status marker. Validate actual text/background pairs with an automated contrast tool and manual review before release.
+
+### Contrast validation
+
+Measured WCAG contrast ratios for the core semantic combinations:
+
+| Foreground | Background | Ratio | Result |
+|---|---|---:|---|
+| `#111827` | `#FFFFFF` | 17.74:1 | AAA text |
+| `#4B5563` | `#FFFFFF` | 7.56:1 | AAA text |
+| `#002D62` | `#FFFFFF` | 13.53:1 | AAA text |
+| `#002D62` | `#F3F5F7` | 12.38:1 | AAA text |
+| `#FFFFFF` | `#002D62` | 13.53:1 | AAA text |
+| `#FFFFFF` | `#0F766E` | 5.47:1 | AA text |
+| `#075F5B` | `#EDF7F5` | 6.87:1 | AA text |
+| `#166534` | `#FFFFFF` | 7.13:1 | AA/AAA text |
+| `#166534` | `#F3F5F7` | 6.52:1 | AA/AAA text |
+| `#854D0E` | `#FFFFFF` | 6.85:1 | AA/AAA text |
+| `#854D0E` | `#F3F5F7` | 6.27:1 | AA text |
+| `#991B1B` | `#FFFFFF` | 8.31:1 | AA/AAA text |
+| `#991B1B` | `#F3F5F7` | 7.60:1 | AA/AAA text |
+| `#1E40AF` | `#FFFFFF` | 8.72:1 | AA/AAA text |
+| `#1E40AF` | `#F3F5F7` | 7.98:1 | AA/AAA text |
+| `#6B7280` | `#FFFFFF` | 4.83:1 | AA UI component boundary |
+| `#6B7280` | `#F3F5F7` | 4.42:1 | AA UI component boundary |
+| `#6B7280` | `#EDF7F5` | 4.43:1 | AA UI component boundary |
+| `#F4B400` | `#002D62` | 7.33:1 | Navy-surface focus indicator |
+| `#002D62` | `#FFFFFF` | 13.53:1 | Light-surface focus indicator |
+
+The decorative `#D1D5DB` border remains unsuitable as a text-control boundary. Use `#6B7280` for input, select and other required control boundaries. Revalidate exact ratios if tokens change.
 
 ### Typography
 

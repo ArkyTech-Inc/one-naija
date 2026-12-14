@@ -55,6 +55,8 @@ Civic reports and discussion may reveal political opinions, affiliations or othe
 - Do not rely on `getSession()` user data alone for server-side authorisation.
 - Protect sign-up, sign-in, password reset and verification flows against abuse and account enumeration.
 - Use secure, HttpOnly, SameSite cookies through the supported integration. Do not invent custom token storage.
+- For Next.js 16 backend integration, use the current `proxy.ts` convention for request/session routing. Use `proxy.ts` only for fast routing and cookie/session forwarding; never treat it as the authorization boundary.
+- Authorization remains in the server-side Data Access Layer and PostgreSQL RLS. Supabase Auth sessions, roles and profile eligibility must be resolved server-side.
 - Apply appropriate security headers and a Content Security Policy after checking Next.js requirements.
 - Never place service-role/secret keys in a `NEXT_PUBLIC_` variable or browser bundle.
 
