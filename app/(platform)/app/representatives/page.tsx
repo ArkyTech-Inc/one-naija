@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { requireCitizenEligibility } from "@/lib/auth/dal";
 
 export const metadata: Metadata = {
   title: "Public offices",
@@ -8,6 +11,23 @@ export const metadata: Metadata = {
 };
 
 export default function RepresentativesPage() {
+  return (
+    <Suspense
+      fallback={
+        <p className="text-sm text-text-muted" role="status">
+          Checking account eligibility...
+        </p>
+      }
+    >
+      <RepresentativesContent />
+    </Suspense>
+  );
+}
+
+async function RepresentativesContent() {
+  await connection();
+  await requireCitizenEligibility();
+
   return (
     <div className="space-y-8">
       <PageHeader

@@ -79,6 +79,12 @@
       "problemMatcher": []
     },
     {
+      "label": "Test auth API access",
+      "type": "shell",
+      "command": "npm run test:auth:api",
+      "problemMatcher": []
+    },
+    {
       "label": "Test geography provider",
       "type": "shell",
       "command": "npm run test:geography:provider",

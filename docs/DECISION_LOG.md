@@ -57,7 +57,7 @@ This file records decisions that materially affect the product, architecture, da
 
 - **Status:** Accepted
 - **Decision:** The root route `/` is a complete public landing page explaining One Naija's purpose, MVP features, how it works, trust/privacy approach and account entry points. The authenticated civic application lives under `/app/*` with its own navigation and protected layout.
-- **Account flow:** Sign-up creates an Auth account, then routes through email confirmation where enabled and eligibility onboarding. Sign-up alone never grants verified feed access. Eligible sign-in defaults to `/app/feed`; `/app/dashboard` is a separate overview and `/app` redirects to `/app/feed`.
+- **Account flow:** Sign-up creates an Auth account and requires confirmed email before sign-in. Account creation alone never grants verified feed access. Eligible sign-in may default to `/app/feed` only after server-side eligibility is established; `/app/dashboard` is a separate overview and `/app` redirects to `/app/feed`.
 - **Reason:** Visitors need to understand the platform before registering, and public information architecture should not be conflated with authenticated civic workflows.
 - **Consequences:** Public, auth/onboarding and app layouts are separate; route guards and every protected server operation still enforce account/eligibility checks.
 
@@ -213,3 +213,36 @@ Copy this block for each new decision:
 - **Consequences:** Cached geography can remain stale for up to 24 hours while revalidation occurs. These headers must not be reused for authenticated or personalised responses. The exception applies only to these public geography GET endpoints.
 - **Revisit when:** A hosting platform is chosen, a hosted Supabase project is used by deployed environments, or traffic/quota data indicates abuse.
 - **References:** [ENGINEERING_STANDARDS.md](ENGINEERING_STANDARDS.md) §5, [ARCHITECTURE.md](ARCHITECTURE.md) §7, DEC-019.
+
+### DEC-021 — Email confirmation required for account sign-in
+
+- **Status:** Accepted
+- **Date:** 2026-12-15
+- **Decision owner:** Project owner
+- **Context:** The hosted non-production Supabase sandbox needs a clear account trust boundary before profile access.
+- **Decision:** Require confirmed email addresses for account sign-in. Configure Supabase Auth to require email confirmation and allow only the application's fixed `/auth/callback` redirect. The application rejects a sign-up result that returns an immediate session, which indicates email confirmation is disabled.
+- **Consequences:** Supabase project settings and the allowed redirect URL are part of setup and must be verified independently of application code. A confirmed email proves control of an email inbox only; it does not establish identity, residency or reporting eligibility.
+- **Revisit when:** A different account-confirmation policy is formally approved.
+- **References:** [SECURITY_PRIVACY.md](SECURITY_PRIVACY.md), [BACKEND_ARCHITECTURE_SPEC.md](BACKEND_ARCHITECTURE_SPEC.md), and Supabase Auth email-confirmation documentation.
+
+### DEC-022 — Keep one current declared-geography claim
+
+- **Status:** Accepted
+- **Date:** 2026-12-15
+- **Decision owner:** Project owner
+- **Context:** Account creation collects a location selection, but no approved geographic verification process exists.
+- **Decision:** Persist at most one current unverified claim in `declared_geography_claims`, keyed by the Auth user's ID. The owner may read and replace only their own claim. Do not retain claim history or verification evidence. Retain the latest claim until the user changes it or requests account deletion; account deletion cascades to the claim.
+- **Security and privacy consequences:** The claim is not a verification request, verified location or authorization source. It cannot grant feed/report access. Auth metadata is cleared after the profile/claim rows are provisioned. The area may still be personal data when linked to an account.
+- **Revisit when:** An approved geographic verification workflow, retention schedule or deletion policy requires a different design.
+- **References:** [DATA_MODEL.md](DATA_MODEL.md), [SECURITY_PRIVACY.md](SECURITY_PRIVACY.md), and [BACKEND_ARCHITECTURE_SPEC.md](BACKEND_ARCHITECTURE_SPEC.md).
+
+### DEC-023 — Use `profiles.user_id` as the Auth primary key
+
+- **Status:** Accepted
+- **Date:** 2026-12-15
+- **Decision owner:** Project owner
+- **Context:** Existing documents disagreed between `profiles.id` and `profiles.user_id`.
+- **Decision:** Use `profiles.user_id` as both the profile primary key and a cascading foreign key to `auth.users.id`. Do not add a separate profile UUID.
+- **Consequences:** Profile and claim ownership checks use the same server-verified Auth subject. User-facing requests cannot choose or change that subject.
+- **Revisit when:** A formally approved identity model changes the one-profile-per-Auth-user relationship.
+- **References:** [DATA_MODEL.md](DATA_MODEL.md) and [BACKEND_ARCHITECTURE_SPEC.md](BACKEND_ARCHITECTURE_SPEC.md).

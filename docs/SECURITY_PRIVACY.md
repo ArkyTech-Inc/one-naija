@@ -50,7 +50,8 @@ Civic reports and discussion may reveal political opinions, affiliations or othe
 ## 4. Authentication and session security
 
 - Use Supabase Auth as the sole application identity provider.
-- Use supported cookie-based SSR integration for Next.js.
+- The current sandbox implementation uses `@supabase/ssr` cookie sessions, a Next.js 16 `proxy.ts` refresh path and server-side `auth.getClaims()` checks. Proxy refreshes cookies only; DAL checks and RLS enforce authorization.
+- Require confirmed email for sign-in in the Supabase project configuration. Allow only the fixed `/auth/callback` redirect. Email confirmation proves inbox control only and does not establish civic eligibility.
 - Verify claims/user identity server-side using the current official Supabase guidance.
 - Do not rely on `getSession()` user data alone for server-side authorisation.
 - Protect sign-up, sign-in, password reset and verification flows against abuse and account enumeration.
@@ -59,6 +60,9 @@ Civic reports and discussion may reveal political opinions, affiliations or othe
 - Authorization remains in the server-side Data Access Layer and PostgreSQL RLS. Supabase Auth sessions, roles and profile eligibility must be resolved server-side.
 - Apply appropriate security headers and a Content Security Policy after checking Next.js requirements.
 - Never place service-role/secret keys in a `NEXT_PUBLIC_` variable or browser bundle.
+- Server actions validate sign-up/sign-in payloads with Zod. Profile reads use the verified Auth subject; the public client cannot insert profiles or update verified-area columns.
+- A declared location is stored as one latest-only owner claim. It is untrusted, may be replaced by its owner, and is never an authorization value. Signup metadata is removed after the database trigger stores the profile and claim.
+- The protected profile and account-status page are available to authenticated owners. Feed, dashboard, report and representative routes redirect to status because identity and geographic verification are not implemented.
 
 ## 5. Authorisation and RLS
 

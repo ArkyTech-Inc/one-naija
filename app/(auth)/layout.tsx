@@ -27,7 +27,8 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       </main>
       <footer className="border-t border-border">
         <div className="mx-auto max-w-[1200px] px-4 py-6 text-sm text-text-muted sm:px-6 lg:px-8">
-          One Naija is in development. Authentication has not been built yet.
+          One Naija is in development. Sign-in does not grant feed or reporting
+          access while identity and geographic verification are unavailable.
         </div>
       </footer>
     </>

@@ -15,13 +15,13 @@ export default function SignUpPage() {
         Create an account
       </h1>
       <p className="mt-3 max-w-[620px] text-text-muted">
-        Account creation is not connected yet. An account is separate from identity
-        verification and does not grant civic feed access.
+        Create an account with an email address you can confirm. Account creation
+        does not establish identity, residency or civic feed eligibility.
       </p>
       <SignUpForm />
       <p id="sign-up-status" className="mt-5 border-l-4 border-warning pl-4 text-sm text-text-muted">
-        No identity data is collected here. LGA eligibility will require a separate,
-        approved verification process later.
+        No NIN or identity documents are collected. Identity and geographic
+        verification are not available, so civic reporting remains closed.
       </p>
       <div className="mt-6 border-t border-border pt-5">
         <TextLink href="/auth/sign-in">Already have an account? Sign in</TextLink>

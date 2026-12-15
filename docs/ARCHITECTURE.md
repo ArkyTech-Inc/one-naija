@@ -1,6 +1,6 @@
 # System Architecture — One Naija
 
-> **Backend design authority:** [BACKEND_ARCHITECTURE_SPEC.md](BACKEND_ARCHITECTURE_SPEC.md) records the current approved architectural direction and proposed implementation contract. It does not mean Supabase, Auth, RLS, or a backend DAL is implemented.
+> **Backend design authority:** [BACKEND_ARCHITECTURE_SPEC.md](BACKEND_ARCHITECTURE_SPEC.md) records the approved direction and implementation contract. Geography and Auth/profile code exist for a sandbox; database execution and API authorization tests remain pending. Identity/geographic verification and reporting are not implemented.
 
 ## 1. Architecture goals
 
@@ -62,6 +62,7 @@ The browser is untrusted. The Next.js server is an enforcement layer, but Postgr
 - Use Supabase Auth with secure cookie-based SSR integration.
 - Use the current Supabase-recommended method to verify claims/user identity on the server. Do not trust a user object returned from an unvalidated session read for authorisation.
 - Protected pages may use a route guard/proxy for navigation and token refresh, but every Server Action, Route Handler and DAL function that returns or mutates private data must perform its own authentication and authorisation check.
+- Current code requires confirmed email, exposes only the owner's profile and onboarding status, and denies civic routes because identity and geographic verification are unavailable.
 - Next.js Server Actions are callable HTTP endpoints. Treat them like public API routes.
 - Do not accept `user_id`, role, verification status or authoritative area IDs as trusted browser input.
 - Resolve the authenticated profile server-side. Ineligible accounts may access only their own profile and approved onboarding/verification-status flows; deny private feed and report operations. Suspended or otherwise restricted accounts remain blocked from those operations under the suspension policy.
@@ -83,11 +84,11 @@ Keep three route/layout concerns separate:
 Expected route behaviour:
 
 - `/` serves the public landing page, not the feed and not a login-only splash screen.
-- `/auth/sign-up` creates a Supabase Auth account. After any required email confirmation, route the user to `/onboarding`.
-- `/auth/sign-in` authenticates the user. Route eligible users to a validated same-origin `next` path when supplied, otherwise `/app/feed`; route ineligible users to their own onboarding/status flow.
+- `/auth/sign-up` creates a Supabase Auth account and requires email confirmation through the fixed `/auth/callback`.
+- `/auth/sign-in` authenticates the user and routes to `/onboarding/status`. Eligible sign-in may default to `/app/feed` only after a future approved verification workflow establishes eligibility.
 - `/app` redirects to `/app/feed`.
 - `/app/dashboard` is a distinct personal overview; `/app/feed` is the default destination after login.
-- Incomplete onboarding or pending/failed eligibility must redirect to the appropriate onboarding/status page, not grant access to protected civic data.
+- Incomplete onboarding or unavailable/pending/failed eligibility redirects to the owner's onboarding/status page, not protected civic data.
 - Signed-in users visiting sign-in/sign-up pages may be redirected according to account state, but must not bypass eligibility checks.
 - Never accept arbitrary external redirect destinations. Validate return paths as safe local paths.
 

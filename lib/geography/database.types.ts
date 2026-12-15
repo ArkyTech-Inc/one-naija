@@ -27,6 +27,24 @@ type AdministrativeAreaMembershipRow = {
   created_at: string;
 };
 
+type ProfileRow = {
+  user_id: string;
+  full_name: string | null;
+  verified_area_id: string | null;
+  verified_area_type: DatabaseAreaType | null;
+  area_verified_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type DeclaredGeographyClaimRow = {
+  user_id: string;
+  declared_area_id: string;
+  declared_area_type: DatabaseAreaType;
+  created_at: string;
+  updated_at: string;
+};
+
 export type GeographyDatabase = {
   public: {
     Tables: {
@@ -78,6 +96,29 @@ export type GeographyDatabase = {
         };
         Insert: Record<string, never>;
         Update: Record<string, never>;
+        Relationships: [];
+      };
+      profiles: {
+        Row: ProfileRow;
+        Insert: Record<string, never>;
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+      declared_geography_claims: {
+        Row: DeclaredGeographyClaimRow;
+        Insert: {
+          user_id: string;
+          declared_area_id: string;
+          declared_area_type: DatabaseAreaType;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<
+          Pick<
+            DeclaredGeographyClaimRow,
+            "declared_area_id" | "declared_area_type"
+          >
+        >;
         Relationships: [];
       };
     };

@@ -1,6 +1,6 @@
 # Data Model — One Naija
 
-> **Backend design authority:** This document summarizes the domain constraints. The detailed contract is in [BACKEND_ARCHITECTURE_SPEC.md](BACKEND_ARCHITECTURE_SPEC.md). DEC-019 authorizes the current-snapshot geography schema for local/test use only; it does not approve production source use, authentication, verification, eligibility, or reporting.
+> **Backend design authority:** This document summarizes the domain constraints. The detailed contract is in [BACKEND_ARCHITECTURE_SPEC.md](BACKEND_ARCHITECTURE_SPEC.md). DEC-019 authorizes the current-snapshot geography schema for local/test use only. The Auth/profile slice is implemented for a non-production sandbox, but its migration and API tests still require execution. Identity/geographic verification and reporting remain unavailable.
 
 ## 1. Modelling rules
 
@@ -77,13 +77,13 @@ This supports overlapping/aggregated boundaries without pretending that every re
 
 ### `profiles`
 
-- `id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE`
-- optional display fields only when needed (for example, `display_name`)
+- `user_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE`
+- optional `full_name` display field
 - `verified_area_id UUID NULL` and `verified_area_type NULL`, both set only after an approved geographic verification process
 - `area_verified_at TIMESTAMPTZ NULL`
 - `created_at`, `updated_at`
 
-Keep verified-area fields nullable until verification succeeds. Do not allow users to update them directly. Identity status and geographic-request status belong in separate verification records; account eligibility is derived server-side rather than represented by one overloaded profile `verification_status`. Grant only the column permissions needed for user-editable profile fields; privileged verification changes must use a trusted server-only path or narrowly scoped database function.
+The profile row is created by a trusted Auth-user trigger. Keep verified-area fields null until an approved process succeeds; the current schema permits only a State LGA assignment. Authenticated users may read only their own profile and cannot insert, update or delete it through the public API. The `user_id` primary key is the Auth foreign key; no second profile identifier is used.
 
 ### `identity_verifications`
 
@@ -98,14 +98,16 @@ Keep this separate from the general profile:
 
 Do not collect, store, transmit, or hash NIN. Do not store NIN images, full provider payloads or unnecessary identity attributes.
 
-### `geographic_verification_requests`
+### `declared_geography_claims`
 
-Keep a declared area as an untrusted claim, separate from the profile's verified area:
+This implemented table stores only the latest unverified location selection. It is not a verification request and has no status or evidence fields:
 
-- `id`, `user_id`, `declared_area_id`, `declared_area_type`, request status, submission/decision timestamps, reviewer, and minimal approved reason/provenance.
-- The owner may submit a claim and read a safe own-request projection, but cannot set the decision or verified profile fields.
-- An approved trusted workflow may assign `profiles.verified_area_id` and its type. Identity approval alone cannot do so.
-- Persistence of the claim, evidence collection, allowed status vocabulary, and retention remain approval gates.
+- `user_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE`
+- `declared_area_id` and matching `declared_area_type`, constrained to an existing active LGA or Area Council
+- `created_at` and `updated_at`
+- one row per user; replacing the claim updates the row rather than creating history
+
+The authenticated owner may read and replace only their own claim. Anonymous access and cross-user access are denied. A claim is an untrusted statement: it never changes `profiles.verified_area_id`, establishes identity/geographic verification, or authorizes feed/report access. The selected catalogue source key is validated server-side and mapped to an internal database UUID. The Auth-user trigger removes the signup metadata after persisting the claim. Account deletion cascades to the row; other retention/deletion changes require approval.
 
 ## 4. Civic engagement tables
 
@@ -114,7 +116,7 @@ Keep a declared area as an untrusted claim, separate from the profile's verified
 Suggested fields:
 
 - `id UUID PRIMARY KEY`
-- `author_id UUID NULL REFERENCES profiles(id) ON DELETE SET NULL`
+- `author_id UUID NULL REFERENCES profiles(user_id) ON DELETE SET NULL`
 - `scope_area_id UUID NOT NULL`
 - `scope_area_type` constrained to the approved participation type; initially `lga`
 - `polling_unit_id UUID NULL`
@@ -173,9 +175,9 @@ All exposed application tables require RLS enabled and reviewed. Policies are op
 |---|---|---|---|---|
 | `administrative_areas` and memberships | Public read of active rows | No client grant | No client grant | No client grant |
 | `reference_data_sources` and `administrative_area_sources` | No client grant/policy in Milestone 1 | No client grant | No client grant | No client grant |
-| `profiles` | User reads own profile; privileged staff follow a specific audited support process | Trusted onboarding flow | Only explicitly editable non-security columns | Account deletion workflow only |
+| `profiles` | Authenticated owner reads own row | Auth-user trigger only | No ordinary client updates; trusted verification workflow only | Auth-user deletion cascade |
 | `identity_verifications` | Safe status projection only; provider details are not exposed | Trusted verification process | Trusted provider callback/function | Retention/deletion procedure only |
-| `geographic_verification_requests` | Owner-safe projection and assigned reviewers | Authenticated owner request | Reviewer workflow only; owner cannot change decisions | Retention procedure only |
+| `declared_geography_claims` | Authenticated owner reads own row | Auth-user trigger or authenticated owner action, with owner RLS | Owner may replace only their declared area; verified fields do not exist here | No direct client delete; Auth-user deletion cascade |
 | `engagements` | DEC-018 eligible citizens whose server-resolved LGA matches row, plus explicitly authorised moderation roles | DEC-018 eligible user; `author_id` and `scope_area_id` match protected profile | Narrow owner edit rules before a defined state; no scope/owner changes | Normally no citizen delete; moderation removal is a status/audit action |
 | `engagement_comments` | Same verified-area scope as parent engagement and permitted moderation state | Eligible user in same scope as parent | Narrow author edit policy, if allowed | Moderation/retention workflow |
 | `engagement_events` | Same-area permitted readers; authorised moderators | Specific transition functions/roles only | No ordinary updates | No ordinary deletes |

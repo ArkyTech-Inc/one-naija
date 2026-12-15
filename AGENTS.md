@@ -15,7 +15,7 @@ Before proposing or making changes:
 
 - One Naija is a civic engagement and reporting product, not a political campaign, party platform or public social network.
 - The product has two distinct experiences: a public landing/information website and a protected authenticated civic application. The landing page explains the mission, features, how it works and privacy; it is not a login-only splash screen.
-- Sign-up creates an Auth account, then onboarding/eligibility verification must be completed before feed access. Successful eligible sign-in defaults to `/app/feed`; `/app/dashboard` is a separate overview and `/app` redirects to `/app/feed`.
+- Sign-up creates a Supabase Auth account and requires confirmed email. Onboarding/eligibility verification must be completed before feed access. The current verification routes remain unavailable and must fail closed. Successful eligible sign-in defaults to `/app/feed`; `/app/dashboard` is a separate overview and `/app` redirects to `/app/feed`.
 - The MVP is LGA-scoped. A verified citizen can read and participate only in the citizen's verified LGA feed.
 - Use **Supabase Auth as the sole authentication provider** for the current architecture. Do not add Clerk or a second identity provider without an approved decision record.
 - The authoritative LGA comes from the authenticated user's server-resolved profile. Never trust an LGA, user ID, role or verification flag supplied by the browser.

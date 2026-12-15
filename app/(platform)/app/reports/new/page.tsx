@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { PageHeader } from "@/components/ui/page-header";
+import { requireCitizenEligibility } from "@/lib/auth/dal";
 
 export const metadata: Metadata = {
   title: "Report an issue",
@@ -9,6 +12,23 @@ export const metadata: Metadata = {
 };
 
 export default function NewReportPage() {
+  return (
+    <Suspense
+      fallback={
+        <p className="text-sm text-text-muted" role="status">
+          Checking account eligibility...
+        </p>
+      }
+    >
+      <NewReportContent />
+    </Suspense>
+  );
+}
+
+async function NewReportContent() {
+  await connection();
+  await requireCitizenEligibility();
+
   return (
     <div className="space-y-8">
       <PageHeader

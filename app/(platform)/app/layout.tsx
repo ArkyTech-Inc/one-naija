@@ -1,8 +1,32 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { AppNavigation } from "@/components/layout/app-navigation";
+import { signOutAction } from "@/lib/auth/actions";
+import { requireAuthenticatedUser } from "@/lib/auth/dal";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <p className="px-4 py-8 text-sm text-text-muted" role="status">
+          Loading your account...
+        </p>
+      }
+    >
+      <AuthenticatedAppLayout>{children}</AuthenticatedAppLayout>
+    </Suspense>
+  );
+}
+
+async function AuthenticatedAppLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  await connection();
+  const user = await requireAuthenticatedUser();
+
   return (
     <>
       <a
@@ -22,7 +46,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <AppNavigation />
           </div>
           <div className="border-t border-border px-5 py-4 text-sm text-text-muted">
-            Location: not connected
+            Civic access is unavailable
           </div>
         </aside>
 
@@ -32,15 +56,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               <Link href="/app/feed" className="font-bold text-primary md:hidden">
                 One Naija
               </Link>
-              <p className="hidden text-sm text-text-muted md:block">
-                Application preview — authentication not connected
+              <p className="min-w-0 truncate text-sm text-text-muted">
+                {user.email ?? "Signed in"} · verification unavailable
               </p>
-              <Link
-                href="/app/reports/new"
-                className="inline-flex min-h-11 items-center justify-center rounded-sm bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover"
-              >
-                Report an issue
-              </Link>
+              <form action={signOutAction}>
+                <button
+                  type="submit"
+                  className="inline-flex min-h-11 items-center justify-center rounded-sm border border-border-strong px-3 py-2 text-sm font-semibold text-primary hover:bg-surface-muted"
+                >
+                  Sign out
+                </button>
+              </form>
             </div>
           </header>
           <main id="main" className="flex-1">

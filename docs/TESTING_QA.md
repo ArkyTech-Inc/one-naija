@@ -38,6 +38,14 @@ The local geography foundation must pass all of these checks before any shared o
 
 The local Supabase stack requires Docker or a compatible runtime. If it is unavailable, report the migration, database tests, and API authorization tests as not run—not passed.
 
+### Auth/profile sandbox checks
+
+- Apply the forward-only `20261215120000_auth_profiles.sql` migration to an isolated local or non-production project.
+- Run `npm run supabase:test` to verify profile/claim RLS, owner policies, verified-area column protection, and Auth user-provisioning trigger presence.
+- Run `npm run test:auth:api` against local Supabase. It refuses non-local URLs and uses only the publishable key plus synthetic identities. Confirm own-profile/claim reads, cross-user denials, denied profile/verified-area writes, and owner-only declared-claim updates.
+- In the hosted non-production sandbox, require email confirmation and add only `${APP_URL}/auth/callback` to allowed redirects. Test sign-up, the email callback, sign-in, status/profile access and fail-closed redirects from feed/report routes using a synthetic account.
+- Do not interpret these tests as verification approval or production readiness. Do not submit a real NIN or identity document.
+
 Create separate test users and seed data for at least:
 
 - verified citizen A in authorized area A;

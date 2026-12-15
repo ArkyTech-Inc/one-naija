@@ -3,37 +3,17 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import type { GeographyDatabase } from "./database.types";
 import { localGeographyProvider, type GeographyProvider } from "./provider";
+import { getSupabaseConnectionConfig } from "@/lib/supabase/config";
 import type {
   AdministrativeAreaOption,
   StateOption,
 } from "./reference-data";
 
 function createGeographyClient() {
-  const url = process.env.SUPABASE_URL?.trim();
-  const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
+  const config = getSupabaseConnectionConfig();
+  if (!config) return null;
 
-  if (!url && !publishableKey) {
-    return null;
-  }
-
-  if (!url || !publishableKey) {
-    throw new Error(
-      "SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY must both be configured.",
-    );
-  }
-
-  let parsedUrl: URL;
-  try {
-    parsedUrl = new URL(url);
-  } catch {
-    throw new Error("SUPABASE_URL must be a valid absolute URL.");
-  }
-
-  if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
-    throw new Error("SUPABASE_URL must use HTTP or HTTPS.");
-  }
-
-  return createClient<GeographyDatabase>(url, publishableKey, {
+  return createClient<GeographyDatabase>(config.url, config.publishableKey, {
     auth: {
       autoRefreshToken: false,
       detectSessionInUrl: false,

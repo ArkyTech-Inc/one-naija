@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { requireCitizenEligibility } from "@/lib/auth/dal";
 
 export const metadata: Metadata = {
   title: "Local feed",
@@ -9,6 +12,23 @@ export const metadata: Metadata = {
 };
 
 export default function FeedPage() {
+  return (
+    <Suspense
+      fallback={
+        <p className="text-sm text-text-muted" role="status">
+          Checking account eligibility...
+        </p>
+      }
+    >
+      <FeedContent />
+    </Suspense>
+  );
+}
+
+async function FeedContent() {
+  await connection();
+  await requireCitizenEligibility();
+
   return (
     <div className="space-y-8">
       <PageHeader

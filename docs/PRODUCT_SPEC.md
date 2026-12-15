@@ -44,7 +44,7 @@ The public header/navigation and authenticated app navigation must be separate. 
 ### Account and access transitions
 
 1. A visitor selects **Create an account** and enters `/auth/sign-up`.
-2. Supabase Auth creates the account. Email confirmation is completed where enabled.
+2. Supabase Auth creates the account. The email address must be confirmed before sign-in.
 3. The user proceeds to `/onboarding` to complete the approved profile and eligibility process.
 4. Pending, failed or support-required verification states remain outside the verified citizen app. The user sees a clear explanation and next step.
 5. Only after the server confirms eligibility does the user enter `/app/feed`.
@@ -115,7 +115,7 @@ Per DEC-018, identity and geographic verification are independent and neither al
 
 1. Visitor opens the public landing page and understands the purpose, features, geographic participation model and privacy approach.
 2. Visitor selects **Create an account** and opens `/auth/sign-up`, or selects **Sign in** if an account already exists.
-3. User creates an account through Supabase Auth and completes email confirmation where enabled.
+3. User creates an account through Supabase Auth and completes email confirmation.
 4. New user enters `/onboarding`, where the approved profile and eligibility process is explained and completed.
 5. Verification returns a trusted result; the system derives or confirms the LGA using the approved source.
 6. User sees a clear verified, pending, failed or support-required state.

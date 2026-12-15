@@ -44,7 +44,7 @@ One Naija has two distinct interfaces:
 **2. Authenticated application (after login and eligibility approval)**
 
 - Supabase Auth sign-up/sign-in and account recovery.
-- Sign-up creates an account, then routes through email confirmation where enabled and `/onboarding`. Account creation alone does not grant verified feed access.
+- Sign-up creates a Supabase Auth account and requires email confirmation before sign-in. The current `/onboarding/status` page explains that identity/geographic verification and civic access remain unavailable. Account creation alone does not grant verified feed access.
 - Onboarding explains geographical eligibility and uses only an approved verification route. Pending/failed/support-needed users see a clear status page.
 - Eligible users enter `/app/feed` by default after sign-in; `/app/dashboard` is a separate overview screen.
 - App navigation includes Dashboard, Local feed, My reports and Profile, plus a prominent Report an issue action.

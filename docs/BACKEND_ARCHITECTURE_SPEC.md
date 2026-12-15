@@ -2,7 +2,7 @@
 
 **Version:** 1.0  
 **Date:** 14 December 2026  
-**Status:** Approved architectural direction; proposed database details and launch gates remain subject to human approval.
+**Status:** Approved architectural direction; Auth/profile implementation is present for a non-production sandbox, while migration/API execution and launch gates remain pending.
 
 This specification records both the approved target architecture and the bounded Milestone 1 geography implementation. Geography code and a forward migration are now present for local/test use; this is not evidence that the local database or API tests have passed, and it does not authorize production seeding, application authentication, identity verification, or reporting.
 
@@ -14,7 +14,7 @@ This specification records both the approved target architecture and the bounded
 - **Milestone 1 implementation:** Local/test-only geography code and SQL authorized by DEC-019; runtime database/API validation is still required.
 - **Human approval gate:** A product, legal, privacy, source, operational, or policy decision that must be resolved before the dependent work ships.
 
-The application still has no Supabase Auth integration, profiles, identity/geographic verification, reporting, or protected-citizen DAL. Milestone 1 adds a local Supabase CLI project, four reference/provenance tables, a read-only server-side geography provider and API routes, and seed/API/SQL test scripts. The source-rights and authoritative-data gates remain open; the seed is restricted to local/test environments. See [README.md](../README.md), [package.json](../package.json), [scripts/validate-geography.mjs](../scripts/validate-geography.mjs), and [DECISION_LOG.md](DECISION_LOG.md).
+The repository now includes Supabase Auth SSR, confirmed-email sign-up/sign-in, a protected own-profile/status DAL, one latest-only declared-geography claim, and a forward-only profile migration. These are development/sandbox code; migration execution and Auth API tests remain pending. Identity verification, geographic verification, eligibility approval and reporting are not implemented. Milestone 1 geography remains local/test-only because source rights and authoritative-data gates are open. See [README.md](../README.md), [package.json](../package.json), [scripts/validate-geography.mjs](../scripts/validate-geography.mjs), and [DECISION_LOG.md](DECISION_LOG.md).
 
 ## 1. System architecture and technology responsibilities
 
@@ -58,7 +58,7 @@ Supabase Auth + PostgreSQL
 | PostgreSQL | Final data-integrity and row-access boundary for exposed data. Enforce constraints, grants, RLS, and atomic database operations. |
 | Supabase Auth | Account identity and session lifecycle only. An authenticated account is not automatically a verified or eligible citizen. |
 
-The project uses Next.js 16.5.1, React 19.3.1, TypeScript 5, and Tailwind 4.3.3. Milestone 1 adds `@supabase/supabase-js` for server-only public reference reads and the project-scoped Supabase CLI. No Supabase SSR/Auth client is configured. Re-check official documentation and installed versions before adding later integrations.
+The project uses Next.js 16.5.1, React 19.3.1, TypeScript 5, Tailwind 4.3.3, `@supabase/supabase-js`, `@supabase/ssr`, and Zod. The reference-data provider and Auth DAL use server-side clients with the Supabase publishable key; no service-role key is used. Re-check official documentation and installed versions before later integrations.
 
 ## 2. Administrative geography data model
 
@@ -135,8 +135,8 @@ Supabase Auth is the only intended authentication provider. Auth proves an accou
 ### Proposed lifecycle
 
 1. A visitor can read public information and intended public reference data.
-2. Sign-up creates a Supabase Auth account. Email confirmation follows the approved project configuration; the exact requirement remains unresolved. Do not create an eligible profile solely because account creation succeeded.
-3. An authenticated but unverified person may view onboarding and submit only the approved verification request. If no lawful verification route is ready, keep the flow clearly pending/disabled; do not collect NIN.
+2. Sign-up creates a Supabase Auth account and requires confirmed email before sign-in (DEC-021). The Supabase project must require email confirmation and allow the fixed callback URL. Do not create an eligible profile solely because account creation succeeded.
+3. An authenticated but unverified person may view their own profile and account-status page. The current app has no identity or geographic verification request workflow; keep verification unavailable and do not collect NIN.
 4. Identity verification and geographic verification each reach their own reviewed state. Neither can be inferred from the other or from the registration selection.
 5. The DAL derives account eligibility from an active Auth account, required confirmation, approved identity state, approved geographic assignment, and absence of an account/role suspension. The final state set and whether eligibility is persisted or computed require approval.
 6. Only eligible citizens reach private feed/report actions. Eligible sign-in defaults to `/app/feed`; `/app/dashboard` is distinct; `/app` redirects to `/app/feed`.
@@ -144,12 +144,12 @@ Supabase Auth is the only intended authentication provider. Auth proves an accou
 
 Use the supported cookie-based Supabase SSR integration for the installed Next.js version. Verify claims/user identity server-side using the current official guide; do not trust unvalidated session data for authorization. `proxy.ts` may refresh/route but cannot grant access. Every protected read and mutation is checked in the DAL and independently by RLS.
 
-**Proposed entity — `profiles`:**
+**Implemented entity — `profiles` (migration execution pending):**
 
 - **Purpose:** Store the minimum application profile associated with a Supabase Auth account; Auth remains the identity/session source.
-- **Keys/fields:** `user_id UUID` PK/FK to `auth.users.id`; optional minimal display fields; nullable `verified_area_id`, `verified_area_type`, and `area_verified_at`; creation/update timestamps.
-- **Constraints/relationships:** One profile per Auth user. The verified-area ID/type pair is either both null or both set and must reference a matching administrative-area ID/type. No client-set account eligibility, identity status, role, or verified-area authority.
-- **Access/RLS:** Owner reads a safe own-profile projection and may update explicitly allowed display fields only. Trusted onboarding/verification workflow creates the row and changes protected fields. RLS restricts rows to the owner or explicitly authorized support workflow; column grants prevent owner mutation of security-sensitive fields.
+- **Keys/fields:** `user_id UUID` PK/FK to `auth.users.id`; nullable `full_name`; nullable `verified_area_id`, `verified_area_type`, and `area_verified_at`; creation/update timestamps.
+- **Constraints/relationships:** One profile per Auth user, created by an Auth-user trigger. The verified-area ID/type/timestamp fields are all null together or populated consistently, reference a matching administrative-area ID/type, and currently permit State LGA only. No client-set account eligibility, identity status, role, or verified-area authority.
+- **Access/RLS:** Authenticated owner reads only their own row. There are no ordinary client insert/update/delete grants. The trigger creates profiles; a future approved verification workflow alone may set protected geography.
 
 ## 5. Identity verification architecture
 
@@ -167,15 +167,14 @@ The provider, legal basis, permitted assertion, retention, location mapping, dis
 
 ## 6. Geographic verification architecture
 
-**Proposed entity — `geographic_verification_requests`:**
+**Implemented entity — `declared_geography_claims` (migration execution pending):**
 
-- **Purpose:** Capture a geographic claim and the review/verification process without treating the claim as authoritative.
-- **Keys/fields:** UUID PK; `user_id` FK; required `declared_area_id` FK plus area type; request status; submitted/decided timestamps; reviewer actor; minimal outcome/reason code; provenance/evidence reference where approved.
-- **Constraints:** Claimed area type must be an allowed local participation type. The declaration is untrusted. Status transitions and reviewer authority are constrained. Do not store excessive supporting evidence or raw identity materials.
-- **Relationships:** One person may have multiple requests/attempts; a successful request may authorize a trusted update to the profile’s nullable `verified_area_id`, `verified_area_type`, and `area_verified_at`.
-- **Access/RLS:** Owner may create a request and read a safe own-request projection; owner cannot change its status, reviewer, or verified result. Authorized verifiers may review only assigned work. Cross-user access is denied. RLS is required for exposed rows; sensitive evidence fields should not be exposed through a broad table grant.
+- **Purpose:** Persist the user's one current declared location claim, without creating a verification workflow.
+- **Keys/fields:** `user_id UUID` PK/FK to `auth.users.id`; `declared_area_id` and matching `declared_area_type`; timestamps.
+- **Constraints:** One row per account, cascade on Auth deletion, area type limited to LGA or Area Council and composite FK to the referenced area. No history, status, reviewer or identity evidence is stored.
+- **Access/RLS:** Owner may read/replace only their own claim. RLS and column grants deny anonymous/cross-user access and prevent changing `user_id`. The Auth-user trigger provisions the initial claim, then clears the location key from Auth metadata.
 
-Treat `declared_area_id` as an untrusted claim, never as the scope for feed reads, report creation, directory resolution, or RLS. Recommended storage is on a verification request rather than as an editable “verified” profile field. Whether to persist the claim, how long to retain it, and which evidence is lawful are human approval gates.
+The user may replace the latest claim; prior values are not retained. The current claim remains until changed or account deletion (DEC-022). Treat `declared_area_id` as untrusted, never as the scope for feed reads, report creation, directory resolution, or RLS. A future geographic-verification workflow remains a separate proposed entity and requires its own approval.
 
 `profiles.verified_area_id` remains nullable until an approved verification process establishes it. Only a trusted server/database operation may change it. A browser choice, provider response not verified server-side, or successful identity check alone cannot set it.
 
@@ -198,8 +197,7 @@ Account eligibility is a server-derived decision, not a browser field or a singl
 | Read public product pages and public active geography | Anonymous or authenticated visitor | None | Deny inactive/private reference rows and all private citizen data. |
 | Create account / sign in / recover account | Visitor using Supabase Auth | None | Apply provider limits and safe generic errors; no eligibility is granted by authentication. |
 | Read own basic profile/status | Authenticated owner | Own `user_id` only | Deny anonymous, guessed/other user IDs, and unauthorized sensitive verification fields. |
-| Edit safe profile fields | Authenticated owner with active account | Own row only; no verified-area scope changes | Deny protected area, role, verification, eligibility, timestamps, or audit-field changes. |
-| Submit/read own geographic request | Authenticated account; request workflow open | Declared area may be submitted as a claim only | Deny status/decision forgery, other-user reads, unsupported area type, malformed payload, and rate-limited attempts. |
+| Update own declared geography claim | Authenticated owner | Own claim only; may select an active LGA or Area Council as an untrusted claim | Deny another user's row, invalid/inactive geography, user ID changes, and any verified-area update. |
 | Read private local feed | Active verified citizen meeting DEC-018 | Exactly the server-resolved verified LGA; only visible/published rows | Deny anonymous, pending, failed, suspended, missing-area, forged-area, and cross-area access without existence leakage. |
 | Create a formal report | Active verified citizen meeting every DEC-018 condition | Server sets scope from the verified LGA; optional finer location must be a validated descendant and feature-enabled | Deny anonymous reporting, forged author/scope/status, another area, invalid hierarchy, rate limit, or any non-eligible state. |
 | Read a report | Eligible citizen within report visibility policy | Same resolved area unless a separately approved public policy applies | Deny guessed IDs outside scope; return safe not-found/forbidden behavior. |
@@ -241,7 +239,8 @@ Enable RLS on every user-accessible table exposed through Supabase APIs. Use ope
 | Table/entity | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
 | `administrative_areas`, current memberships, public source metadata | Public active reference rows as explicitly intended | None for ordinary clients | None for ordinary clients | None for ordinary clients |
-| `profiles` | Own row only; safe columns/projection | Trusted onboarding/profile creation path | Explicit safe columns only | Account deletion workflow only |
+| `profiles` | Authenticated owner reads own row | Auth-user trigger only | No ordinary client update | Auth-user deletion cascade |
+| `declared_geography_claims` | Authenticated owner reads own row | Auth-user trigger or owner action with RLS | Owner may replace own declared area only | No direct client delete; Auth-user deletion cascade |
 | `identity_verifications` | No broad direct table access; safe status via narrow projection/DAL | Trusted provider/server workflow only | Trusted workflow only | Retention/deletion workflow only |
 | `geographic_verification_requests` | Owner-safe projection and assigned reviewers | Authenticated owner request, validated/rate-limited | Reviewer workflow only; owner cannot alter decisions | Retention workflow only |
 | `user_role_assignments` | Authorized role managers only | Authorized grant workflow only | Authorized revoke/change workflow only | No ordinary delete; preserve grant history |
@@ -258,15 +257,15 @@ Public reference reads do not imply public write access. Service-role credential
 
 ## 11. API and server-side DAL contracts
 
-All contracts below are proposed server interfaces, not existing code.
+The authentication, owner-profile, declared-claim, and eligibility-guard contracts in this section are implemented for the current sandbox. The remaining reporting, moderation, verification, and directory contracts are proposed and must be approved/implemented separately.
 
 | Contract | Input accepted | Authority derived server-side | Required checks / result |
 |---|---|---|---|
-| `requireActor()` | No identity/role inputs | Validated Supabase Auth identity | Reject missing/invalid session; return narrow actor context. |
-| `getAccountEligibility()` | No user ID from browser | Auth state, verification records, profile, suspension state | Derive current eligibility; return safe reason/status DTO; fail closed on missing/conflicting data. |
+| `getAuthenticatedUser()` | No identity/role inputs | Verified Supabase Auth claims | Implemented using `auth.getClaims()`; reject missing/invalid session. |
+| `requireCitizenEligibility()` | No user ID, role, flags or area from browser | Current verification and profile state | Implemented fail-closed redirect to `/onboarding/status`; no verification workflow can currently approve eligibility. |
 | `getAdministrativeAreas(parentSourceKey)` | Parent selection for display only | None for access control | Validate parent exists/active; return typed options preserving source keys. Existing provider method remains unchanged. |
-| `getOwnProfile()` / `updateOwnProfile(safeFields)` | Safe editable fields only | User ID and protected fields | Reject unknown fields and protected-column updates; return minimal DTO. |
-| `createGeographicVerificationRequest(declaredAreaSourceKey)` | User claim and permitted request data | Actor ID; canonical area mapping; request status | Validate state/type and rate limits; do not set verified area. Exact persistence/evidence requires approval. |
+| `getOwnProfileOverview()` | No user ID from browser | Auth subject; own profile and claim rows | Implemented owner-only profile/status read; verified-area fields are not client-writable. |
+| `saveDeclaredAreaAction(stateId, areaId)` | State and selected area as an untrusted claim | Actor ID, active canonical mapping, area UUID/type | Implemented with server validation and owner RLS; updates one latest-only claim and never sets verified geography. |
 | `getFeed(cursor, filters)` | Cursor and validated content filters | Actor eligibility and verified scope | Bounded stable pagination; RLS enforced; no client area parameter. |
 | `createEngagement(content, optionalPollUnitSourceKey)` | Title, description, category, optional feature-enabled fine scope | Author ID, verified scope, status, timestamps | Schema validation, rate limit, parent relationship check, atomic report + initial event; no success before commit. |
 | `getEngagement(id)` / `getMyEngagements(cursor)` | Opaque row ID/cursor | Actor and scope | Same-area/owner authorization; generic not-found behavior for inaccessible private rows. |
@@ -281,7 +280,7 @@ Every Server Action and Route Handler is a public endpoint. Validate with the se
 ## 12. Privacy, retention, and data protection
 
 - No NIN collection, storage, transmission, hashing, or NIN test fixture is permitted.
-- Minimize identity attributes, declared geography, provider references, civic text, and logs. A declared area is still personal data when linked to an account.
+- Minimize identity attributes, declared geography, provider references, civic text, and logs. A declared area is still personal data when linked to an account. DEC-022 keeps only the current claim until changed or account deletion; it stores no prior-claim history or evidence.
 - Before verification/onboarding, approve lawful purpose/basis, provider authorization and terms, DPIA, privacy notice, data-subject processes, appeal/support, retention, incident response, and relevant transfer/subprocessor review.
 - Keep provider payloads, reviewer evidence, and secrets out of client DTOs, logs, analytics, screenshots, and public database views.
 - Agree retention separately for Auth accounts, identity attempts, geographic requests/decisions, profiles, reports/comments, immutable events, moderation records, audit records, and backups. No duration is set by this specification.
@@ -312,16 +311,18 @@ Before a pilot, assign service ownership, alert/contact path, backup/restore and
 3. Generate the seed with `npm run generate:geography-seed`; it first checks the pinned ID and full-record digests. Before any database operation, `npm run validate:geography:seed` verifies the checked-in SQL exactly matches the current catalog. Keep all application IDs unchanged as `source_key` values. Conflicting stored mappings, changed names/types/codes, unexpected rows or incomplete memberships abort the seed.
 4. The seed loads exactly 37 jurisdiction records plus 774 lower-level records. It creates no Ward/Polling Unit rows and does not import Temikeezy data.
 5. Provenance identifies only the local One Naija application snapshot. It intentionally leaves the upstream URL, row IDs and licence unset and marks provenance unresolved; do not interpret this as legal clearance.
-6. Synthetic test Auth identities are created only by the local PostgREST authorization test. This is test setup, not an application Auth integration.
+6. Synthetic Auth identities are created only by local PostgREST authorization tests. This is test setup; the Auth/profile application code does not create test identities.
 7. Test a clean `npm run supabase:reset`, then run `npm run supabase:seed` again against the populated database to verify seed idempotence; never edit an already-applied migration.
 8. Rollback in local development with `npm run supabase:reset`, which deletes local database state and reapplies migrations/seeds. There is no destructive production down migration; shared/production corrections require a reviewed forward migration.
 9. Keep [database.types.ts](../lib/geography/database.types.ts) reconciled with SQL when the schema changes.
+10. The next forward migration, [20261215120000_auth_profiles.sql](../supabase/migrations/20261215120000_auth_profiles.sql), adds only `profiles` and `declared_geography_claims`, both with RLS/grants/policies. It provisions profiles from Auth users, stores only the latest declared location claim, and clears the signup metadata keys after persistence. It does not add identity verification, geographic verification, eligibility or reporting.
+11. The geography migration was previously applied manually to the hosted sandbox. Reconcile remote Supabase migration history before any future `supabase db push`; do not reset or push an unreconciled hosted project.
 
 The initial community geography dataset is not an authoritative boundary determination. Confirm the FCT/Area Council representation, source-data quality, codes, licensing/usage, and pilot area before production.
 
 ## 15. Testing and security validation strategy
 
-The repository has lint, typecheck, build and geography validation. Milestone 1 adds pgTAP schema/integrity tests and a Node integration test that calls local PostgREST as anonymous and authenticated clients. It does not add an application unit/E2E framework.
+The repository has lint, typecheck, build and geography validation. The geography slice adds pgTAP schema/integrity tests and a Node integration test for local PostgREST. The Auth/profile slice adds pgTAP profile/RLS checks and a local PostgREST test for owner access, cross-user denials, protected verified-area fields and declared-claim updates. A full application unit/E2E framework is not yet configured.
 
 Milestone 1 checks:
 
@@ -333,8 +334,9 @@ Milestone 1 checks:
 - `npm run supabase:test`
 - `npm run test:geography:api`
 - `npm run test:geography:provider` with the local Next.js server running
+- `npm run test:auth:api` against local Supabase with synthetic identities
 
-The API test uses the local publishable key only, creates a synthetic local Auth user for role testing, validates anonymous/authenticated reads, and asserts both roles cannot write any of the four reference/provenance tables. It refuses non-local Supabase URLs. The provider compatibility test compares every Route Handler DTO against the existing frontend catalog and is restricted to localhost. A Docker-compatible runtime is required for database/API integration; the current environment lacked Docker, so those integration tests have not run here.
+The API tests use the local publishable key only, create synthetic local Auth users and refuse non-local Supabase URLs. The geography test validates reference reads and denied writes. The Auth test validates own-profile/claim access, cross-user denial, denied profile/verified-area writes, and owner-only claim updates. The provider compatibility test compares every Route Handler DTO against the existing frontend catalog and is restricted to localhost. A Docker-compatible runtime is required for local database/API integration; actual migration and RLS execution must be reported separately from code checks.
 
 Required gates before protected pilot use:
 
@@ -354,9 +356,9 @@ Use distinct synthetic actors and negative assertions. RLS tests must prove both
 | Milestone | Scope | Exit criteria |
 |---|---|---|
 | 0. Geography source validation and migration planning | Structural catalog validation and source/provenance review. | Structural validation passes; source rights, authoritative completeness, FCT label mapping and upstream crosswalk remain production gates. DEC-019 permits local/test implementation only. |
-| 1. Geography foundation | Implemented: local Supabase CLI config; four geography/provenance tables; current-snapshot hierarchy; generated, ID-preserving local seed; public read-only RLS/grants; Next.js server provider/routes; SQL and API test scripts. | Code and test fixtures are present. Migration, clean seed, pgTAP and actual anonymous/authenticated API results remain unverified until run with Docker. No application Auth integration, NIN, verification or reporting. |
-| 2. Auth and protected profile | Supabase SSR session integration, profile lifecycle, narrow safe profile updates, nullable verified-area fields, DAL identity/eligibility checks, RLS tests. | Authenticated but ineligible users cannot access protected data; clients cannot change role or verified area. Verification remains pending until approved. |
-| 3. Verification boundary | Implement only the approved identity and geographic verification workflows, with separate attempts/statuses, trusted decisions, safe projections and audit. | Legal/provider/privacy approvals complete; fail-closed and appeal/support behavior tested; no NIN stored. |
+| 1. Geography foundation | Implemented code: local Supabase CLI config; four geography/provenance tables; ID-preserving local seed; read-only RLS/grants; provider/routes; SQL and API tests. | Migration, clean/repeat seed, pgTAP and actual anonymous/authenticated API results remain unverified. Production source/legal gates remain open. |
+| 2. Auth and protected profile | Implemented code: Supabase SSR, required-confirmation sign-up/sign-in, Auth callback, `profiles.user_id`, latest-only declared claim, owner DAL/RLS, and fail-closed civic-route guards. | New migration and API tests still need execution. Hosted Auth must require email confirmation. No identity/geographic verification or eligibility grant exists; clients cannot change verified geography. |
+| 3. Verification boundary | Proposed only: approved identity and geographic verification workflows, separate statuses, trusted decisions, safe projections and audit. | Legal/provider/privacy approvals complete; fail-closed and appeal/support behavior tested; no NIN stored. |
 | 4. Reporting vertical slice | DEC-018 verified-citizen-only local feed, bounded cursor pagination, formal report creation, report detail/status history, safe errors and rate limits. Initial eligible geography is State LGA only. | Only an active citizen with approved identity and geographic verification, non-null server-assigned LGA, and no restriction can access the feed or report. Forged and cross-area reads/writes fail at DAL and RLS; event and report writes are atomic. |
 | 5. Moderation and operations | Scoped moderator access, abuse reports, immutable moderation events, role/audit handling, backup/restore and incident procedures. | Moderation is distinct from resolution; roles are audited; operational owners can recover service. |
 | 6. Civic directory and expansion | Sourced effective-dated political mappings and officeholder records; later Ward/Polling Unit coverage only with reviewed data. | Published claims meet provenance/freshness rules; unknown/stale/conflicting records are explicit; no inferred jurisdiction matches. |
@@ -370,9 +372,11 @@ Do not begin Milestone 2 or 3 merely because the geography seed is complete. A s
 | Generic `administrative_areas` model, explicit types, source-key ID preservation | **Approved in principle**; local/test schema and seed authorized by DEC-019; production use remains blocked | DEC-017, DEC-019 |
 | Current-snapshot administrative memberships, one parent per child, no unsourced dates | **Accepted for Milestone 1 only**; effective-dated history deferred | DEC-019 |
 | Physical administrative geography separate from political jurisdictions | **Approved** | DEC-004; this specification |
-| Supabase Auth + PostgreSQL + RLS + server-only DAL | **Approved architectural direction**; no integration exists yet | DEC-001, DEC-006, DEC-016 |
+| Supabase Auth + PostgreSQL + RLS + server-only DAL | **Approved; Auth/profile code implemented for sandbox, migration/API execution pending** | DEC-001, DEC-006, DEC-016 |
 | Identity verification, geographic verification, and account eligibility are separate | **Approved direction**; state machines/fields unresolved | DEC-003; this specification |
-| Declared geography is an untrusted claim; verified geography is nullable until trusted verification | **Approved direction**; persistence, evidence, and retention unresolved | This specification |
+| Declared geography is an untrusted claim; verified geography is nullable until trusted verification | **Approved; one latest-only claim is implemented, no evidence/history** | DEC-022; this specification |
+| Confirmed email required for sign-in | **Accepted; Supabase project settings must be configured** | DEC-021 |
+| `profiles.user_id` is both PK and Auth FK | **Accepted; migration implementation present** | DEC-023 |
 | No NIN collection/storage/hashing | **Approved constraint** | DEC-003; `SECURITY_PRIVACY.md` |
 | Server-derived authorship/scope, immutable event history, distinct moderation state | **Approved direction**; detailed report/role policies remain for migration review | DEC-005, DEC-006, DEC-018; this specification |
 | Verified-citizen-only reporting and permitted local feed; active account, identity approved, geography approved, non-null server-assigned verified LGA, no restriction; no anonymous reports | **Approved** | DEC-018 |
@@ -382,9 +386,9 @@ Do not begin Milestone 2 or 3 merely because the geography seed is complete. A s
 
 1. Approve the authoritative geography dataset/version and whether the existing community source is acceptable for the pilot; confirm the FCT source mapping and any separate participation semantics.
 2. Before production source changes or a temporal-history migration, approve the official names/codes, complete source-key crosswalk, provenance metadata, and any sourced effective-date requirements. The current-snapshot local/test schema is limited by DEC-019.
-3. Decide whether declared geography is persisted, where it is stored, who can amend it, and its retention/deletion policy.
+3. Execute and review the new Auth/profile migration and local/hosted sandbox RLS/API tests before any production use. Reconcile manually applied geography SQL with Supabase migration history before future `supabase db push`.
 4. Define the identity-verification legal basis, authorized provider/route, minimum assertion, permitted provider reference data, verification failure/appeal flow, and DPIA/privacy review. No NIN workaround is permitted.
-5. Approve distinct identity/geography/eligibility state machines, timestamps, suspension/revocation semantics, email-confirmation requirement, and whether eligibility is derived or persisted.
+5. Approve distinct identity/geography/eligibility state machines, timestamps, suspension/revocation semantics, and whether eligibility is derived or persisted. Email confirmation, declared-claim retention and profile key decisions are closed by DEC-021–023.
 6. Approve the report visibility model, whether comments ship in MVP, whether Polling Unit selection is supported, status-transition matrix, anonymity/deletion behavior, and rate-limit policy.
 7. Approve role assignment and moderator scope, support/audit access, reference-data stewardship, and directory publication permissions.
 8. Approve Supabase project region, hosting/data-transfer posture, service owner, backup/recovery targets, incident plan, and ongoing service budget.
@@ -392,6 +396,6 @@ Do not begin Milestone 2 or 3 merely because the geography seed is complete. A s
 
 ## Next milestone
 
-**Milestone 1 — Local Geography Backend Foundation** is implemented in code and awaits local database/API execution. The validator pins all 811 IDs. The source rights, authoritative confirmation, FCT source mapping and complete upstream crosswalk remain unresolved; DEC-019 allows only local/test use and is not production approval.
+**Next: execute the Auth/profile sandbox migration and authorization tests.** The `profiles.user_id` and latest-only claim migration is present but has not been applied or verified against the hosted sandbox. Ensure email confirmation and callback URLs are configured. The geography source rights, authoritative confirmation, FCT source mapping and complete upstream crosswalk remain unresolved; DEC-019 allows only local/test use and is not production approval.
 
-Do not configure application authentication, add identity verification, collect/hash NIN, or implement reporting in this milestone. DEC-018 remains frozen and must not be reopened absent new evidence and a formal architecture decision.
+Do not add identity verification, collect/hash NIN, or implement reporting until their separate legal/privacy and architecture gates close. DEC-018 remains frozen and must not be reopened absent new evidence and a formal architecture decision.

@@ -97,7 +97,7 @@ The location notice must state that the selection helps organise participation a
 
 Account creation and eligibility onboarding are separate steps. Creating an Auth account does **not** automatically make the user verified or grant feed access.
 
-After sign-up (and required email confirmation), send the user to `/onboarding`. Explain the verification process and capture only fields approved by the privacy and identity-verification decisions. `/onboarding/status` communicates pending, failed or support-required states. Once the server confirms the account is eligible, send the user to `/app/feed`.
+After sign-up and required email confirmation, send the user to `/onboarding/status`. The current page explains that identity/geographic verification is unavailable. Do not collect NIN or treat a declared area as verified. Once an approved process later confirms eligibility, send the user to `/app/feed`.
 
 If production identity verification is not yet approved or integrated, show the clearly labelled unavailable/pilot-pending state. Never bypass this gate by setting a profile to verified in the browser or by accepting an arbitrary LGA selection as proof.
 
@@ -151,8 +151,8 @@ Do not use fake user counts, impact figures, testimonials, partner logos, partic
 - Password reset and email-confirmation states.
 - Rate-limit and generic error responses that do not reveal whether an email address is registered.
 - Explain the identity-verification step before requesting data.
-- After successful sign-up, route to email confirmation where enabled, then onboarding. Do not route unverified accounts directly to the feed.
-- After successful sign-in, route to a validated same-origin `next` destination when supplied; otherwise route to `/app/feed`. If onboarding is incomplete or eligibility is pending, route to the appropriate onboarding/status page instead.
+- After successful sign-up, require email confirmation and route through `/auth/callback` to `/onboarding/status`. Do not route unverified accounts directly to the feed.
+- After successful sign-in, route to `/onboarding/status` until a server-side eligibility process exists. Later, eligible users may default to `/app/feed` after the server verifies eligibility.
 
 ### Verification/onboarding
 

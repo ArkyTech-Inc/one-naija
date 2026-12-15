@@ -1,32 +1,41 @@
 # One Naija
 
-One Naija is a civic reporting and engagement product in development. This repository contains the public product website, an account/onboarding preview and a protected-app preview. Authentication and civic reporting are not connected. The geography foundation supports the existing State/FCT and LGA/Area Council selection flow through a local catalogue or a read-only Supabase reference database.
+One Naija is a civic reporting and engagement product in development. This repository contains the public product website, Supabase email-confirmed account access, a protected own-profile/onboarding area and a read-only geography foundation. Identity and geographic verification are not implemented, so the civic feed, directory and reporting routes remain inaccessible.
 
 ## Requirements
 
 - Node.js 22 or later.
 - npm.
-- Docker Desktop or another Docker-compatible container runtime for local Supabase.
+- Docker Desktop or another Docker-compatible container runtime only when running the optional local Supabase stack. It is not required to use a hosted non-production Supabase sandbox.
 
-## Run the application with the local catalogue
+## Connect the non-production Supabase sandbox
 
-```bash
-npm ci
-npm run dev
-```
+1. Copy `.env.example` to `.env.local` and set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `APP_URL` using your own Supabase sandbox and local app URL. `.env.local` is ignored by Git; do not paste credentials into source files or chat.
+2. In Supabase Auth settings, require email confirmation and allow the redirect URL `${APP_URL}/auth/callback`. The application rejects a sign-up response that creates an immediate session, which indicates email confirmation is disabled.
+3. Review and apply [the new Auth/profile migration](supabase/migrations/20261215120000_auth_profiles.sql) to the non-production sandbox. The existing geography SQL was applied manually, so do not run `supabase db push` until its remote migration history has been reconciled. The SQL Editor can be used for this sandbox migration after review; keep the checked-in migration as the source of truth.
+4. Start the web app:
 
-Open [http://localhost:3000](http://localhost:3000). If `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are both unset, the geography API uses the checked-in local catalogue. If only one is set, the API reports a configuration error rather than falling back.
+   ```bash
+   npm ci
+   npm run dev
+   ```
 
-## Run the local Supabase geography backend
+5. Create a test account with an email address you control, confirm the email and sign in. The account status and profile pages should load. `/app/feed`, dashboard, report, and representatives routes must redirect to `/onboarding/status` until verification is implemented.
 
-1. Start Docker Desktop.
+Do not use production credentials or real identity documents/NIN. The app uses only the Supabase publishable key; no service-role key is required.
+
+If both Supabase variables are unset, the public geography API uses the checked-in local catalogue, but Auth actions remain unavailable. If only one variable is set, configuration errors are explicit rather than silently falling back.
+
+## Optional: run the local Supabase geography backend
+
+1. Start Docker Desktop or another compatible runtime.
 2. Start the local Supabase services:
 
    ```bash
    npm run supabase:start
    ```
 
-3. Copy `.env.example` to `.env.local`, uncomment `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, and set them using the **local** URL and publishable key printed by the CLI. Do not copy a secret/service-role key.
+3. Copy `.env.example` to `.env.local`, set `APP_URL=http://localhost:3000`, and set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to the **local** values printed by the CLI. Do not copy a secret/service-role key.
 4. Apply migrations and seed the local database:
 
    ```bash
@@ -46,12 +55,15 @@ Open [http://localhost:3000](http://localhost:3000). If `SUPABASE_URL` and `SUPA
    ```bash
    npm run supabase:test
    npm run test:geography:api
+   npm run test:auth:api
    ```
 
-   The API test is restricted to `localhost`/`127.0.0.1`; it creates a synthetic local Auth identity solely to test ordinary authenticated-client reads and denied writes. It does not add application authentication.
+   These API tests are restricted to `localhost`/`127.0.0.1`; they create synthetic local Auth identities solely to test ordinary authenticated-client reads and denied writes. Local Auth email confirmation must be disabled for these synthetic API tests to obtain sessions. The application sign-up flow itself requires email confirmation and rejects an immediate session.
    To verify that the Next.js provider preserves every existing State/LGA/Area Council DTO, start the app with `npm run dev` and run `npm run test:geography:provider` in another terminal.
 
 Stop the local services when finished with `npm run supabase:stop`.
+
+The local Supabase stack is optional. Hosted sandbox configuration is the recommended path when Docker is unavailable.
 
 ## Geography data and provenance
 
