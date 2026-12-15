@@ -26,7 +26,7 @@ Open [http://localhost:3000](http://localhost:3000). If `SUPABASE_URL` and `SUPA
    npm run supabase:start
    ```
 
-3. Copy `.env.example` to `.env.local` and set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` using the **local** URL and publishable key printed by the CLI. Do not copy a secret/service-role key.
+3. Copy `.env.example` to `.env.local`, uncomment `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, and set them using the **local** URL and publishable key printed by the CLI. Do not copy a secret/service-role key.
 4. Apply migrations and seed the local database:
 
    ```bash

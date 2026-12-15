@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
@@ -21,6 +21,16 @@ type FormErrors = Partial<
   Record<"fullName" | "email" | "password" | "stateId" | "areaId", string>
 >;
 
+const fieldOrder = ["fullName", "email", "password", "stateId", "areaId"] as const;
+
+const fieldIds: Record<(typeof fieldOrder)[number], string> = {
+  fullName: "sign-up-full-name",
+  email: "sign-up-email",
+  password: "sign-up-password",
+  stateId: "sign-up-state",
+  areaId: "sign-up-area",
+};
+
 export function SignUpForm({ provider = apiGeographyProvider }: SignUpFormProps) {
   const [states, setStates] = useState<readonly StateOption[]>([]);
   const [areas, setAreas] = useState<readonly AdministrativeAreaOption[]>([]);
@@ -31,6 +41,8 @@ export function SignUpForm({ provider = apiGeographyProvider }: SignUpFormProps)
   const [geographyError, setGeographyError] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
   const [submissionStatus, setSubmissionStatus] = useState("");
+  const [invalidAttempts, setInvalidAttempts] = useState(0);
+  const summaryRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -84,6 +96,15 @@ export function SignUpForm({ provider = apiGeographyProvider }: SignUpFormProps)
     };
   }, [provider, stateId]);
 
+  useEffect(() => {
+    if (invalidAttempts > 0) summaryRef.current?.focus();
+  }, [invalidAttempts]);
+
+  const errorList = fieldOrder.flatMap((field) => {
+    const message = errors[field];
+    return message ? [{ field, message }] : [];
+  });
+
   const selectedState = states.find((state) => state.id === stateId);
   const areaLabel = selectedState?.kind === "fct"
     ? "Area Council"
@@ -106,7 +127,11 @@ export function SignUpForm({ provider = apiGeographyProvider }: SignUpFormProps)
       nextErrors.password = "Password must be at least 8 characters.";
     }
     if (!stateId) nextErrors.stateId = "Select a State or the FCT.";
-    if (!areaId) nextErrors.areaId = `Select an ${areaLabel.toLowerCase()}.`;
+    if (!areaId) {
+      nextErrors.areaId = selectedState?.kind === "fct"
+        ? "Select an Area Council."
+        : "Select a Local Government Area.";
+    }
 
     setErrors(nextErrors);
 
@@ -116,15 +141,39 @@ export function SignUpForm({ provider = apiGeographyProvider }: SignUpFormProps)
       );
     } else {
       setSubmissionStatus("");
+      setInvalidAttempts((count) => count + 1);
     }
   }
 
   return (
     <form className="mt-6 space-y-5" onSubmit={handleSubmit} noValidate>
-      {Object.keys(errors).length > 0 ? (
-        <div className="border border-danger p-4 text-sm text-danger" role="alert">
-          Review the highlighted fields before continuing.
-        </div>
+      {errorList.length > 0 ? (
+        <section
+          ref={summaryRef}
+          tabIndex={-1}
+          aria-labelledby="sign-up-error-heading"
+          className="border border-danger p-4"
+        >
+          <h2 id="sign-up-error-heading" className="font-semibold text-danger">
+            There is a problem
+          </h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
+            {errorList.map(({ field, message }) => (
+              <li key={field}>
+                <a
+                  href={`#${fieldIds[field]}`}
+                  className="font-medium text-danger underline underline-offset-4"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    document.getElementById(fieldIds[field])?.focus();
+                  }}
+                >
+                  {message}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
 
       <FormField

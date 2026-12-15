@@ -44,11 +44,43 @@ async function getData(path) {
     cache: "no-store",
   });
   assert.equal(response.status, 200, `${path} should return HTTP 200.`);
+  assert.equal(
+    response.headers.get("cache-control"),
+    "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+    `${path} should use the approved public geography cache policy.`,
+  );
 
   const body = await response.json();
   assert.ok(body && Array.isArray(body.data), `${path} should return a data array.`);
   return body.data;
 }
+
+const invalidAreaResponse = await fetch(
+  new URL("/api/geography/areas?stateId=INVALID%2F", appUrl),
+  { headers: { Accept: "application/json" }, cache: "no-store" },
+);
+assert.equal(
+  invalidAreaResponse.status,
+  400,
+  "Malformed jurisdiction IDs should be rejected before provider access.",
+);
+assert.equal(
+  invalidAreaResponse.headers.get("cache-control"),
+  "no-store",
+  "Malformed jurisdiction responses must not be cached.",
+);
+
+const unknownAreaResponse = await fetch(
+  new URL("/api/geography/areas?stateId=ng-not-a-real-state", appUrl),
+  { headers: { Accept: "application/json" }, cache: "no-store" },
+);
+assert.equal(unknownAreaResponse.status, 200);
+assert.deepEqual((await unknownAreaResponse.json()).data, []);
+assert.equal(
+  unknownAreaResponse.headers.get("cache-control"),
+  "no-store",
+  "Empty results for unknown jurisdictions must not be cached.",
+);
 
 const expectedStates = readArray("NIGERIAN_STATES");
 const expectedAreas = readArray("NIGERIAN_ADMINISTRATIVE_AREAS");

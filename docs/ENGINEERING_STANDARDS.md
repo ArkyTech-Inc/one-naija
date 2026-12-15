@@ -76,7 +76,7 @@ This is a suggested boundary, not a reason to create empty folders. Organise by 
 - Use Server Actions for form mutations that naturally belong to the app UI.
 - Use Route Handlers when an HTTP API, webhook, file transfer or external client contract is required.
 - Treat both as public endpoints.
-- Every handler/action must authenticate, authorise, validate, rate-limit and handle errors safely.
+- Every handler/action must authenticate and authorise restricted data/actions, validate input, apply abuse controls and handle errors safely. Public read-only reference-data routes may omit authentication only when explicitly designated; they still validate input and use the approved platform-level abuse controls.
 - Never trust a hidden input for user ID, role, verification status or LGA.
 - Verify webhook signatures and implement replay/idempotency protection.
 - Choose the runtime supported by the required dependencies; do not force Edge Runtime for branding or theoretical latency.

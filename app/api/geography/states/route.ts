@@ -1,4 +1,8 @@
 import { connection } from "next/server";
+import {
+  geographyError,
+  geographySuccess,
+} from "@/lib/geography/http";
 import { serverGeographyProvider } from "@/lib/geography/server-provider";
 
 export async function GET() {
@@ -6,12 +10,9 @@ export async function GET() {
 
   try {
     const data = await serverGeographyProvider.getStates();
-    return Response.json({ data });
+    return geographySuccess(data);
   } catch (error) {
     console.error("Geography states API failed.", error);
-    return Response.json(
-      { error: "Geography data is temporarily unavailable." },
-      { status: 503, headers: { "Cache-Control": "no-store" } },
-    );
+    return geographyError("Geography data is temporarily unavailable.", 503);
   }
 }

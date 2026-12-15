@@ -198,3 +198,18 @@ Copy this block for each new decision:
 - **Consequences:** All seeded provenance rows identify only the One Naija application snapshot and leave upstream source keys, URL, and licence unset. Source lineage and reuse rights remain unresolved. Effective-dated administrative membership is deferred until supported by reviewed source dates and a separate migration decision.
 - **Revisit when:** A qualified source/licensing review is complete, authoritative records and a complete source-key crosswalk are available, or temporal membership requirements are approved.
 - **References:** [BACKEND_ARCHITECTURE_SPEC.md](BACKEND_ARCHITECTURE_SPEC.md), [DATA_MODEL.md](DATA_MODEL.md), [REFERENCE_SOURCES.md](REFERENCE_SOURCES.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+### DEC-020 — Public geography API caching and abuse controls
+
+- **Status:** Accepted
+- **Date:** 2026-12-15
+- **Decision owner:** Project owner
+- **Context:** The State/FCT and administrative-area endpoints serve identical, public, read-only reference data. With Supabase configured, uncached requests can cause repeated upstream queries.
+- **Decision:**
+  - Successful geography responses use `Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400`.
+  - Errors and empty results for unknown jurisdiction IDs use `Cache-Control: no-store`.
+  - The area endpoint accepts only catalogue-shaped lowercase IDs containing letters, digits and hyphens, up to 100 characters.
+  - No application-level rate limiter is added to these read-only endpoints. Abuse protection is delegated to the hosting platform (WAF or platform rate limiting), which must be reviewed when deployment is selected.
+- **Consequences:** Cached geography can remain stale for up to 24 hours while revalidation occurs. These headers must not be reused for authenticated or personalised responses. The exception applies only to these public geography GET endpoints.
+- **Revisit when:** A hosting platform is chosen, a hosted Supabase project is used by deployed environments, or traffic/quota data indicates abuse.
+- **References:** [ENGINEERING_STANDARDS.md](ENGINEERING_STANDARDS.md) §5, [ARCHITECTURE.md](ARCHITECTURE.md) §7, DEC-019.
