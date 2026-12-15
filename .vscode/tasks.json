@@ -30,6 +30,73 @@
       "group": "test"
     },
     {
+      "label": "Generate geography seed",
+      "type": "shell",
+      "command": "npm run generate:geography-seed",
+      "problemMatcher": []
+    },
+    {
+      "label": "Validate geography seed",
+      "type": "shell",
+      "command": "npm run validate:geography:seed",
+      "problemMatcher": []
+    },
+    {
+      "label": "Install dependencies",
+      "type": "shell",
+      "command": "npm install",
+      "problemMatcher": []
+    },
+    {
+      "label": "Start local Supabase",
+      "type": "shell",
+      "command": "npm run supabase:start",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Reset local Supabase",
+      "type": "shell",
+      "command": "npm run supabase:reset",
+      "problemMatcher": []
+    },
+    {
+      "label": "Seed local Supabase",
+      "type": "shell",
+      "command": "npm run supabase:seed",
+      "problemMatcher": []
+    },
+    {
+      "label": "Test local Supabase",
+      "type": "shell",
+      "command": "npm run supabase:test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Test geography API access",
+      "type": "shell",
+      "command": "npm run test:geography:api",
+      "problemMatcher": []
+    },
+    {
+      "label": "Test geography provider",
+      "type": "shell",
+      "command": "npm run test:geography:provider",
+      "problemMatcher": []
+    },
+    {
+      "label": "Check diff whitespace",
+      "type": "shell",
+      "command": "git diff --check",
+      "problemMatcher": []
+    },
+    {
+      "label": "Show Git status",
+      "type": "shell",
+      "command": "git status --short",
+      "problemMatcher": []
+    },
+    {
       "label": "Start development server",
       "type": "shell",
       "command": "npm run dev",

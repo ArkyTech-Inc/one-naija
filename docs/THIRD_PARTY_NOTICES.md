@@ -2,7 +2,11 @@
 
 ## Nigerian local government and Area Council reference data
 
-This project includes geographic reference data from [xosasx/nigerian-local-government-areas](https://github.com/xosasx/nigerian-local-government-areas), adapted only to label the FCT source record `Abuja` as `Abuja Municipal Area Council`. The upstream dataset is licensed under the MIT License.
+The local geography catalog is based on the candidate dataset in [xosasx/nigerian-local-government-areas](https://github.com/xosasx/nigerian-local-government-areas). The local version transforms record identifiers into application slugs, assigns application area types, and labels the FCT record `Abuja` as `Abuja Municipal Area Council`. A complete row-level crosswalk to upstream identifiers is not present.
+
+The xosasx repository contains the MIT notice reproduced below and its README acknowledges [dr5hn/countries-states-cities-database](https://github.com/dr5hn/countries-states-cities-database), whose repository declares ODbL-1.0. The exact data lineage and applicability/compatibility of these licences to the local records have not been established. This notice records the MIT notice found in the candidate source; it is not legal advice or clearance for production reuse. Do not treat the current catalog as an approved production seed until qualified review resolves the data rights or an alternative source is approved.
+
+The Milestone 1 local/test database seed is generated from the existing One Naija application catalogue. It records only the local snapshot version and deliberately leaves upstream record keys, source URL and licence unset. The data remains subject to the unresolved provenance and licensing risk above. This implementation does not add or rely on a separate MIT notice for the comparison-only temikeezy repository, because none of its data was imported.
 
 ```text
 MIT License

@@ -68,13 +68,15 @@ Creating an authentication account is not equivalent to being a verified residen
 | Role | MVP permissions |
 |---|---|
 | Visitor | View the public product information and legal/help pages. No access to constituency feeds. |
-| Authenticated, unverified user | Complete onboarding and verification. No access to verified-only feed or report submission. |
-| Verified citizen | Read the verified LGA feed; submit and view permitted reports; comment where the discussion feature is enabled; manage basic profile fields. |
+| Authenticated, unverified user | Read own profile and complete approved onboarding/verification-status flows. No access to the private feed or report submission. |
+| Verified citizen | Active authenticated account with approved identity verification, approved geographic verification, non-null server-assigned verified LGA, and no suspension/restriction. Read the permitted LGA feed; submit and view formal reports; comment where enabled; manage safe profile fields. |
 | Moderator | Review flagged content, apply moderation actions and record reasons. Access must be limited and audited. |
 | Platform administrator | Manage reference data and authorised access. Privileged actions require explicit role assignment and audit trails. |
 | Representative/institution | Future phase. Only access assigned jurisdictions and official response functions. |
 
 A UI role or client-side flag is never sufficient authorisation. Roles must be granted and checked server-side and in the database.
+
+Per DEC-018, identity and geographic verification are independent and neither alone grants feed or reporting access. Declared geography and client-supplied verification flags cannot establish eligibility. Anonymous reporting is not permitted.
 
 ## 6. MVP scope
 
@@ -86,6 +88,7 @@ A UI role or client-side flag is never sufficient authorisation. Roles must be g
 - Email/password sign-up and sign-in through Supabase Auth.
 - Account onboarding and a clearly disclosed verification-pending state.
 - A verified LGA membership record established only through an approved verification workflow.
+- Initial reporting and private-feed access for verified citizens only, after both identity and geographic verification are approved and the server assigns a non-null LGA.
 - A feed restricted to the authenticated user's verified LGA.
 - Category filtering and cursor pagination.
 - Report submission: title, description, category and the server-derived LGA.

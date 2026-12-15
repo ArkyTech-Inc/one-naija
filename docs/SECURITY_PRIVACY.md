@@ -73,11 +73,13 @@ Use defence in depth:
 
 Key rules:
 
-- The browser cannot set its `user_id`, role, verified status or authoritative `lga_id`.
-- A citizen's LGA is read from the protected profile and cannot be changed with an ordinary profile update.
-- A report INSERT succeeds only if the `author_id` equals `auth.uid()`, the profile is verified/eligible and the report's LGA matches that profile.
-- A read succeeds only for an eligible caller within the report's LGA, unless a distinct authorised moderation policy applies.
-- Comments and events inherit the parent engagement's LGA permission.
+- The browser cannot set its `user_id`, role, verification status or authoritative area ID.
+- A citizen's verified area is resolved from the protected profile and cannot be changed with an ordinary profile update. A declared area is an untrusted claim.
+- A formal report INSERT succeeds only for a verified citizen: active authenticated account, approved identity verification, approved geographic verification, non-null server-assigned verified LGA, and no active suspension or other access restriction. The `author_id` must equal `auth.uid()`, and `scope_area_id` must match that verified LGA.
+- Identity and geographic verification are independent; neither alone grants feed or reporting access. Missing, pending, failed, conflicting, suspended, or otherwise restricted states fail closed. Anonymous reporting is prohibited.
+- State LGAs are the initial participation boundary. FCT Area Council eligibility requires a separate decision.
+- A read succeeds only for an eligible caller within the report's authorized area, unless a distinct authorised moderation policy applies.
+- Comments and events inherit the parent engagement's area permission.
 - Admin/moderator privileges are granted explicitly, checked in the database and audited. Never trust a role field from user-editable profile metadata.
 - Use separate policies for SELECT, INSERT, UPDATE and DELETE. Avoid broad `FOR ALL` policies for sensitive tables.
 - Restrict update grants to safe columns where appropriate; row-level policy alone does not prevent users from changing a sensitive column on their own row.
@@ -111,7 +113,7 @@ Before file uploads are enabled:
 - scan/process files in a controlled pipeline before serving them;
 - strip metadata where appropriate;
 - define retention, deletion, abuse and malware response;
-- ensure storage policies do not permit cross-LGA access.
+- ensure storage policies do not permit cross-area access.
 
 ## 9. Audit and monitoring
 
@@ -136,9 +138,9 @@ A deletion workflow must be tested for cascades, foreign keys, storage objects, 
 
 | Threat | Minimum control |
 |---|---|
-| Cross-LGA access | Verified profile resolution, RLS read/write policies and cross-LGA negative tests. |
+| Cross-area access | Verified profile resolution, RLS read/write policies and cross-area negative tests. |
 | IDOR / guessed UUID | Authorisation on every read/mutation; opaque IDs are not access control. |
-| User changes own LGA | Column grants, narrow profile updates and trusted verification workflow. |
+| User changes own verified area | Column grants, narrow profile updates and trusted verification workflow. |
 | Fake identity | Authorised verification provider; fail closed; no format-only verification. |
 | Raw identity leak | Data minimisation, no raw NIN storage/logging, secret handling and access audit. |
 | Privilege escalation | Explicit role grants, database checks, audited privileged operations. |

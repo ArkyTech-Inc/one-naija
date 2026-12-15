@@ -1,8 +1,10 @@
 # System Architecture — One Naija
 
+> **Backend design authority:** [BACKEND_ARCHITECTURE_SPEC.md](BACKEND_ARCHITECTURE_SPEC.md) records the current approved architectural direction and proposed implementation contract. It does not mean Supabase, Auth, RLS, or a backend DAL is implemented.
+
 ## 1. Architecture goals
 
-- Securely serve an LGA-scoped civic application.
+- Securely serve a verified-area-scoped civic application. The current product decision is LGA participation; FCT Area Council eligibility and the final eligible-area types remain unresolved.
 - Keep the MVP operationally simple and affordable.
 - Make identity verification, geography and representative jurisdiction separate concerns.
 - Preserve a path to ward/polling-unit reporting and cross-LGA representative responsibilities.
@@ -61,8 +63,14 @@ The browser is untrusted. The Next.js server is an enforcement layer, but Postgr
 - Use the current Supabase-recommended method to verify claims/user identity on the server. Do not trust a user object returned from an unvalidated session read for authorisation.
 - Protected pages may use a route guard/proxy for navigation and token refresh, but every Server Action, Route Handler and DAL function that returns or mutates private data must perform its own authentication and authorisation check.
 - Next.js Server Actions are callable HTTP endpoints. Treat them like public API routes.
-- Do not accept `user_id`, role, verification status or authoritative `lga_id` as trusted browser input.
-- Resolve the authenticated profile server-side. Reject accounts that are pending, suspended or not permitted to act.
+- Do not accept `user_id`, role, verification status or authoritative area IDs as trusted browser input.
+- Resolve the authenticated profile server-side. Ineligible accounts may access only their own profile and approved onboarding/verification-status flows; deny private feed and report operations. Suspended or otherwise restricted accounts remain blocked from those operations under the suspension policy.
+
+### Initial reporting eligibility — DEC-018
+
+Formal reports and the permitted local feed are available only to verified citizens with an active authenticated account, approved identity verification, approved geographic verification, a non-null server-assigned verified LGA, and no suspension or other access restriction. Identity and geographic verification are independent; neither alone grants access. Anonymous reporting, declared-area authorization, and client-supplied verification flags are prohibited.
+
+The initial participation boundary remains State LGAs. FCT Area Council participation requires a separate decision. Missing, pending, failed, conflicting, suspended, or otherwise restricted states fail closed. If no authorized identity-verification process is available, eligibility and reporting remain unavailable.
 
 ## 5. Public website, authentication and protected app routing
 
@@ -70,13 +78,13 @@ Keep three route/layout concerns separate:
 
 - **Public marketing/information routes:** landing page and public content. These are accessible without authentication and contain no private feed data.
 - **Authentication/onboarding routes:** sign-up, sign-in, recovery, callback and eligibility onboarding. Authentication success does not imply verified civic eligibility.
-- **Protected application routes:** dashboard, LGA feed, reports, profile and other citizen tools. Each protected read/mutation performs server-side identity and permission checks; RLS independently enforces row access.
+- **Protected application routes:** dashboard, local feed, reports, profile and other citizen tools. Each protected read/mutation performs server-side identity and permission checks; RLS independently enforces row access.
 
 Expected route behaviour:
 
 - `/` serves the public landing page, not the feed and not a login-only splash screen.
 - `/auth/sign-up` creates a Supabase Auth account. After any required email confirmation, route the user to `/onboarding`.
-- `/auth/sign-in` authenticates the user. Route eligible users to a validated same-origin `next` path when supplied, otherwise `/app/feed`.
+- `/auth/sign-in` authenticates the user. Route eligible users to a validated same-origin `next` path when supplied, otherwise `/app/feed`; route ineligible users to their own onboarding/status flow.
 - `/app` redirects to `/app/feed`.
 - `/app/dashboard` is a distinct personal overview; `/app/feed` is the default destination after login.
 - Incomplete onboarding or pending/failed eligibility must redirect to the appropriate onboarding/status page, not grant access to protected civic data.
@@ -103,8 +111,8 @@ Return success only after the durable database commit succeeds. If later moderat
 
 ## 7. Read path and feed isolation
 
-- Resolve the user's verified LGA from the protected profile.
-- Query only permitted feed rows for that LGA.
+- Resolve the user's verified area from the protected profile and apply the approved participation-area policy.
+- Query only permitted feed rows for that area.
 - Apply RLS to the underlying table; a server-side `WHERE` clause alone is not enough.
 - Use deterministic cursor pagination, for example `(created_at, id)` ordering and a matching composite index.
 - Use a bounded page size. Never load the full feed.
@@ -112,11 +120,11 @@ Return success only after the durable database commit succeeds. If later moderat
 
 ### Caching
 
-Default to private/no shared caching for authenticated, LGA-scoped feeds and profile data unless the cache key is demonstrably partitioned by the verified identity/tenant scope and a cross-user leak test exists. Do not mark authenticated personalised responses as publicly cacheable.
+Default to private/no shared caching for authenticated, area-scoped feeds and profile data unless the cache key is demonstrably partitioned by the verified identity/tenant scope and a cross-user leak test exists. Do not mark authenticated personalised responses as publicly cacheable.
 
 Safe early cache candidates are static assets and public, non-personal reference data such as state/LGA names. If public aggregate statistics are introduced, make them separately queried, anonymised and reviewed for re-identification risk.
 
-Do not assume a generic `s-maxage` header is enough to isolate tenants or LGAs. Document the complete cache key, bypass rules and invalidation strategy before enabling shared caching.
+Do not assume a generic `s-maxage` header is enough to isolate tenants or verified areas. Document the complete cache key, bypass rules and invalidation strategy before enabling shared caching.
 
 ## 8. Asynchronous work
 
@@ -146,7 +154,7 @@ Start with a small, atomic server/database-backed limiter for authenticated user
 
 Initial indexes should support actual query patterns, especially:
 
-- `engagements(lga_id, moderation_status, created_at DESC, id DESC)` where applicable.
+- `engagements(scope_area_id, moderation_status, created_at DESC, id DESC)` where applicable.
 - `engagements(author_id, created_at DESC)` for account history.
 - `engagement_comments(engagement_id, created_at, id)`.
 - `engagement_events(engagement_id, created_at, id)`.
@@ -177,10 +185,10 @@ Set an SLO only after a baseline and operational plan exist. A 99.99% election-p
 
 ## 13. Public officeholder directory and history
 
-Treat the civic directory as a separate read-oriented domain backed by curated, sourced, effective-dated records. The server resolves the user's verified LGA to the current relevant jurisdictions, then queries verified office terms for those jurisdictions. Do not derive the directory from user-entered location strings or candidate lists.
+Treat the civic directory as a separate read-oriented domain backed by curated, sourced, effective-dated records. The server resolves the user's verified area to the current relevant jurisdictions, then queries verified office terms for those jurisdictions. Do not derive the directory from user-entered location strings or candidate lists.
 
 Public read access may be enabled for published directory records, but create/update/delete must be restricted to authorised data stewards. Draft/provisional/disputed data and reviewer notes must not leak through public queries. Historical detail and source lists are fetched on demand; the feed uses a small bounded query for current officeholders only.
 
 The ingestion path is deliberately curated for the MVP: source capture → draft record → validation → human review → publish. Scrapers or AI extraction may prepare draft suggestions only; they must never promote an incumbent or history claim directly to verified. Use effective dates, date precision, source references, last-verified and review-due timestamps. Distinguish office not created, institution suspended, and record not found.
 
-See `docs/CIVIC_DIRECTORY.md` for domain rules, source hierarchy, history semantics, query requirements and tests.
+See [CIVIC_DIRECTORY.md](CIVIC_DIRECTORY.md) for domain rules, source hierarchy, history semantics, query requirements and tests.

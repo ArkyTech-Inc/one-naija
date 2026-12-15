@@ -4,8 +4,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
+import { apiGeographyProvider } from "@/lib/geography/api-provider";
 import {
-  localGeographyProvider,
   type GeographyProvider,
 } from "@/lib/geography/provider";
 import type {
@@ -21,7 +21,7 @@ type FormErrors = Partial<
   Record<"fullName" | "email" | "password" | "stateId" | "areaId", string>
 >;
 
-export function SignUpForm({ provider = localGeographyProvider }: SignUpFormProps) {
+export function SignUpForm({ provider = apiGeographyProvider }: SignUpFormProps) {
   const [states, setStates] = useState<readonly StateOption[]>([]);
   const [areas, setAreas] = useState<readonly AdministrativeAreaOption[]>([]);
   const [stateId, setStateId] = useState("");

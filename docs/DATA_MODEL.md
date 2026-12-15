@@ -1,5 +1,7 @@
 # Data Model — One Naija
 
+> **Backend design authority:** This document summarizes the domain constraints. The detailed contract is in [BACKEND_ARCHITECTURE_SPEC.md](BACKEND_ARCHITECTURE_SPEC.md). DEC-019 authorizes the current-snapshot geography schema for local/test use only; it does not approve production source use, authentication, verification, eligibility, or reporting.
+
 ## 1. Modelling rules
 
 1. Model the real relationships; do not use a single LGA field to represent every political constituency.
@@ -14,41 +16,30 @@
 
 ### Physical geography
 
-Use a normalised physical-geography hierarchy:
+The proposed physical hierarchy is:
 
 ```text
 State ── LGA ── Ward ── Polling Unit
 FCT ── Area Council ── Ward ── Polling Unit
 ```
 
-Suggested reference tables:
-
-| Table | Core fields | Notes |
-|---|---|---|
-| `states` | `id`, `name`, `code` | Include FCT as the appropriate territory/state-equivalent in the reference dataset. |
-| `lgas` | `id`, `state_id`, `name`, `official_code` | Unique within the parent state; seed from a reviewed authoritative dataset. |
-| `wards` | `id`, `lga_id`, `name`, `official_code` | Unique within the parent LGA. |
-| `polling_units` | `id`, `ward_id`, `lga_id`, `name`, `official_code` | If `lga_id` is stored for query integrity, use composite foreign keys to prove it matches the ward. |
+Represent the hierarchy with typed `administrative_areas` and constrained parent/child membership records. The current catalog and local seed contain no Ward or Polling Unit rows; absence of those rows does not imply a complete authoritative geography.
 
 Reference data must include source, import date and version in the seed/import process. Do not scrape, guess or silently normalise official geographic names. Validate the source and licensing/usage terms.
 
-### Proposed future reference model — approval required
+### Generic administrative-area direction — accepted in principle
 
 The local catalog has 37 jurisdictions (36 states and the FCT) and 774 administrative areas: 768 state LGAs and six FCT Area Councils. Calling every item an LGA is inaccurate, and an LGA-only profile foreign key cannot represent an FCT resident's Area Council.
 
-For a future database integration, propose one `administrative_areas` table with:
+Use one generic `administrative_areas` model, with an explicit type for State, FCT, LGA, Area Council, Ward and Polling Unit. Preserve current catalog IDs as stable `source_key` values; database UUIDs remain internal. The Milestone 1 `administrative_area_memberships` table stores a current snapshot with at most one parent per child. It has no validity dates because the current catalog has no sourced boundary dates; effective-dated history requires a separately reviewed migration.
 
-- `id UUID PRIMARY KEY` as the database identifier;
-- `source_key TEXT UNIQUE NOT NULL` to retain the current stable catalog IDs (for example, `ng-lagos-ikeja`);
-- `parent_id UUID NULL REFERENCES administrative_areas(id)`;
-- `area_type` constrained to `state`, `fct`, `lga`, `area_council`, `ward` or `polling_unit`;
-- `name`, optional `official_code`, source/provenance, and active/version metadata.
+The local schema is now present in [the geography migration](../supabase/migrations/20261214120000_geography_foundation.sql). `administrative_areas` uses internal UUID `id`, unique `source_key`, `name`, enum `area_type`, optional `catalogue_code`, `is_active` and `created_at`. Memberships carry parent/child UUIDs and matching explicit types, a source FK/version, enforce the valid hierarchy edges and prevent duplicate or contradictory parentage. `reference_data_sources` records publisher/title, optional URL/version/licence, provenance status and notes; `administrative_area_sources` joins each local catalog row to that source without claiming upstream row identifiers.
 
-The hierarchy and allowed parent/child types must be constrained: `state → lga → ward → polling_unit` and `fct → area_council → ward → polling_unit`. Use a composite foreign key or equivalent database constraint to enforce parent/child types. Representation jurisdictions remain separate entities and must not be encoded as administrative-area types.
+All four tables have RLS enabled. Anonymous and authenticated clients can read only active administrative areas and memberships through column-limited SELECT grants and RLS. They receive no write grants. Provenance tables have RLS enabled but no client grants or read policies. The project uses only the Supabase publishable key for reference reads; no service-role key is used.
 
-For user membership, propose replacing `verified_lga_id REFERENCES lgas(id)` with `verified_area_id REFERENCES administrative_areas(id)`, constrained to `area_type IN ('lga', 'area_council')`. Enforce the referenced type with a composite foreign key from `(verified_area_id, verified_area_type)` to a unique `(id, area_type)` key, and constrain `verified_area_type` to `lga` or `area_council`. This accurately covers both State LGAs and FCT Area Councils. The UI/provider may continue exposing the current catalog IDs; a `source_key` mapping preserves them while database UUIDs remain internal.
+For protected membership, use nullable `verified_area_id` and `verified_area_type` fields plus a verification timestamp. Keep them null until an approved geographic verification process establishes the area. A composite foreign key should ensure the type matches the referenced area. The initial participation type is State LGA only; FCT Area Council participation requires a separate decision and must not be inferred from its presence in the reference catalog.
 
-**This is a proposal, not an approved database-specification change.** The current table and `verified_lga_id` suggestions below remain unchanged until the product owner approves a decision. Do not create a Supabase migration or database implementation from this proposal alone.
+The existing provider contract and catalog IDs remain stable. The authorized migration and seed are local/test-only under DEC-019. See [BACKEND_ARCHITECTURE_SPEC.md](BACKEND_ARCHITECTURE_SPEC.md) for entity details, constraints, grants, RLS and execution procedures.
 
 ### National reference-data baseline
 
@@ -57,22 +48,28 @@ The frontend milestone uses a local, source-attributed catalog covering:
 - 36 states and Federal Capital Territory as a distinct `fct` jurisdiction (37 jurisdictions total)
 - 768 state LGAs and six FCT Area Councils (774 administrative areas total)
 
-Dataset version: `2026-12-14.1`.
+In the unified table, these known records comprise 811 rows: 37 top-level jurisdiction records plus 774 local-area records.
 
-Initial source: `xosasx/nigerian-local-government-areas`, MIT-licensed GitHub dataset, snapshot downloaded 14 December 2026. The source contains 774 rows, comprising 768 state LGA records and six FCT Area Council records, with Nigerian state names, codes and Wikidata identifiers. It is a community reference dataset, not a declaration of official status or boundary review.
+Dataset version: `2026-12-14.1`. This is an application-local revision label, not a pinned upstream release or proof of row-level provenance. Validation pins both the complete set of 811 IDs and the current names/types/catalogue codes/parent mapping; intentional corrections require source evidence and an explicit baseline review.
 
-The FCT is represented in the application catalog with six `area_council` rows: Abaji, Abuja Municipal Area Council, Bwari, Gwagwalada, Kuje and Kwali. The source row named `Abuja` is expanded for the registration label to `Abuja Municipal Area Council`; this is an administrative-label expansion, not a different geographic unit.
+Candidate source reviewed: [xosasx/nigerian-local-government-areas](https://github.com/xosasx/nigerian-local-government-areas), at commit [`115524ab9a1c66109c3c6daea9577b0ee7fb1f76`](https://github.com/xosasx/nigerian-local-government-areas/commit/115524ab9a1c66109c3c6daea9577b0ee7fb1f76), whose repository claims an MIT licence. Its README acknowledges [dr5hn/countries-states-cities-database](https://github.com/dr5hn/countries-states-cities-database), whose repository declares ODbL-1.0. The exact lineage and applicable rights for the Nigerian records are not established. The local catalog transforms identifiers and labels, and does not retain a complete crosswalk to upstream record identifiers. The MIT notice alone is not production-use clearance. See [REFERENCE_SOURCES.md](REFERENCE_SOURCES.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Before production use, a Nigerian official or appropriately licensed authoritative source must confirm names, state/FCT distinctions, official codes and future boundary changes. Supabase reference tables remain the future source of truth. The local catalog must be replaced through the asynchronous provider interface, not duplicated in form components.
+The local catalog represents the FCT with six `area_council` rows: Abaji, Abuja Municipal Area Council, Bwari, Gwagwalada, Kuje and Kwali. The candidate source names one record `Abuja`; its mapping to Abuja Municipal Area Council has not been confirmed against an authoritative government source.
+
+FCTA's official index of its 2020 audited financial statements lists individual reports for Kwali, Gwagwalada, Kuje, Abaji, AMAC and Bwari. This supports the six-council FCT classification and use of the `AMAC` label, but does not expand the acronym or confirm that the candidate source's `Abuja`/`Municipal` entry maps to that council. It also does not validate the State LGA records.
+
+The source and licensing review is incomplete, so this catalog is not approved for production use. DEC-019 authorizes a local/test seed solely to exercise the geography backend. Before production use, an official or appropriately licensed authoritative source must confirm names, State/FCT distinctions, official codes and future boundary changes, and an auditable crosswalk must map every local ID to its source record. The current seed records the local application snapshot, leaves upstream source IDs/licence/URL unset, and labels provenance unresolved. Replace or reconcile it through the asynchronous provider interface after review, not by duplicating data in form components.
+
+The MIT-licensed [temikeezy/nigeria-geojson-data](https://github.com/temikeezy/nigeria-geojson-data) repository was reviewed as an alternative, but its data was not imported. Its README does not provide upstream provenance, and its pinned data contains spelling/abbreviation issues and labels the FCT local area `Municipal`. It is not a validated replacement or production seed. See [REFERENCE_SOURCES.md](REFERENCE_SOURCES.md); do not change catalog names or IDs based on it without a reviewed source crosswalk.
 
 ### Political and institutional jurisdictions
 
 A federal constituency, senatorial district or state constituency is not always a single parent in the physical hierarchy. Model these separately:
 
-- `jurisdictions`: `id`, `jurisdiction_type`, `name`, `state_id` where relevant, official code/source and active dates.
-- `jurisdiction_geo_memberships`: maps one jurisdiction to one or more physical geographic units, with membership level/source and effective dates.
-- `representatives`: public identity and office metadata, with verification/provenance fields.
-- `representative_jurisdictions`: maps representatives to jurisdiction and office term dates.
+- `political_jurisdictions`: stable representation jurisdiction and type.
+- `jurisdiction_area_memberships`: effective-dated, sourced mappings from a political jurisdiction to one or more administrative areas.
+- `public_people`, `public_offices`, and `office_terms`: public identities, office definitions, and sourced time-bounded assignments.
+- `civic_sources`, `office_term_sources`, `institutional_periods`, and `jurisdiction_events`: evidence, institution existence/suspension, and jurisdiction history.
 
 This supports overlapping/aggregated boundaries without pretending that every representative maps to one LGA.
 
@@ -82,12 +79,11 @@ This supports overlapping/aggregated boundaries without pretending that every re
 
 - `id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE`
 - optional display fields only when needed (for example, `display_name`)
-- `verified_lga_id UUID NOT NULL REFERENCES lgas(id)` only after an approved verification process establishes the LGA
-- `verification_status` with a constrained value such as `pending`, `verified`, `failed`, `suspended`
-- `verified_at TIMESTAMPTZ NULL`
+- `verified_area_id UUID NULL` and `verified_area_type NULL`, both set only after an approved geographic verification process
+- `area_verified_at TIMESTAMPTZ NULL`
 - `created_at`, `updated_at`
 
-Do not allow users to update `verified_lga_id`, `verification_status` or `verified_at` directly. Grant only the column permissions needed for user-editable profile fields; privileged verification changes must use a trusted server-only path or narrowly scoped database function.
+Keep verified-area fields nullable until verification succeeds. Do not allow users to update them directly. Identity status and geographic-request status belong in separate verification records; account eligibility is derived server-side rather than represented by one overloaded profile `verification_status`. Grant only the column permissions needed for user-editable profile fields; privileged verification changes must use a trusted server-only path or narrowly scoped database function.
 
 ### `identity_verifications`
 
@@ -96,12 +92,20 @@ Keep this separate from the general profile:
 - `id`
 - `user_id`
 - `provider_code`
-- provider transaction/reference identifier
 - status and verification timestamps
-- minimum provider assertion fields required to explain the decision
-- optional keyed pseudonymous matching reference only when justified and approved
+- minimum decision metadata required to explain the result
+- provider transaction/reference only if justified, approved, and retention-limited
 
-Do not store raw NIN, NIN images, full verification payloads or unnecessary identity attributes. Do not assume an irreversible SHA-256 hash is anonymous or safe. Do not create a hash before an authorised verification route is approved.
+Do not collect, store, transmit, or hash NIN. Do not store NIN images, full provider payloads or unnecessary identity attributes.
+
+### `geographic_verification_requests`
+
+Keep a declared area as an untrusted claim, separate from the profile's verified area:
+
+- `id`, `user_id`, `declared_area_id`, `declared_area_type`, request status, submission/decision timestamps, reviewer, and minimal approved reason/provenance.
+- The owner may submit a claim and read a safe own-request projection, but cannot set the decision or verified profile fields.
+- An approved trusted workflow may assign `profiles.verified_area_id` and its type. Identity approval alone cannot do so.
+- Persistence of the claim, evidence collection, allowed status vocabulary, and retention remain approval gates.
 
 ## 4. Civic engagement tables
 
@@ -111,7 +115,8 @@ Suggested fields:
 
 - `id UUID PRIMARY KEY`
 - `author_id UUID NULL REFERENCES profiles(id) ON DELETE SET NULL`
-- `lga_id UUID NOT NULL REFERENCES lgas(id)`
+- `scope_area_id UUID NOT NULL`
+- `scope_area_type` constrained to the approved participation type; initially `lga`
 - `polling_unit_id UUID NULL`
 - `title VARCHAR(150) NOT NULL`
 - `description TEXT NOT NULL`
@@ -120,14 +125,14 @@ Suggested fields:
 - `moderation_status` constrained to the moderation workflow
 - `created_at`, `updated_at`
 
-For a whole-LGA report, `polling_unit_id` is `NULL`. For a polling-unit-scoped report, a composite foreign key or equivalent database constraint must verify that the polling unit belongs to the supplied LGA. If the schema uses a denormalised `lga_id` in `polling_units`, create a unique key on `(id, lga_id)` and reference that pair.
+For a whole verified-area report, `polling_unit_id` is `NULL`; do not create a fake “General LGA” or Polling Unit. If a finer location is enabled, verify that it is a descendant of the report scope through the administrative-area membership hierarchy.
 
-The client must not choose the authoritative `author_id` or `lga_id`. The server derives them from the authenticated user and protected profile. RLS independently checks the same condition.
+The pair `(scope_area_id, scope_area_type)` must reference the matching administrative-area row. The client must not choose the authoritative `author_id` or `scope_area_id`. The server derives them from the authenticated user and protected profile. Report creation requires an active authenticated account, approved identity verification, approved geographic verification, a non-null server-assigned verified LGA, and no suspension or other access restriction. Identity and geographic verification are independent; neither alone grants feed or reporting access. Anonymous reports are not allowed. RLS independently checks the same conditions.
 
 ### `engagement_comments`
 
 - `id`, `engagement_id`, `author_id`, `body`, moderation status, timestamps.
-- Read and write policies must verify that the caller's verified LGA matches the parent engagement's LGA.
+- Read and write policies must verify that the caller's server-resolved verified area matches the parent engagement's scope.
 - Consider a controlled edit window and append-only edit history if comments can be edited.
 
 ### `engagement_events`
@@ -152,13 +157,13 @@ Use a dedicated abuse-report record and a separate moderator action history. Do 
 
 ## 6. Suggested database constraints
 
-- Unique normalized state name/code and unique `(state_id, lga_name)`.
-- Unique normalized `(lga_id, ward_name)` and official codes where available.
-- Composite FK consistency between polling unit, ward and LGA.
+- Unique stable `source_key`; any normalized-name uniqueness must include the verified parent context and must not rewrite source names silently.
+- Typed parent/child membership constraints for State→LGA, FCT→Area Council, local area→Ward, and Ward→Polling Unit.
+- Composite FK consistency between verified area ID and type, and between a Polling Unit and its verified ancestors.
 - Check constraints for allowed case status, moderation status and categories.
 - Title length and non-empty content checks at database and server validation layers.
-- `polling_unit_id IS NULL OR ...` consistency rule linking unit to the engagement LGA.
-- Prevent mutation of `author_id`, `lga_id`, creation time and verification fields through user-facing update grants/policies.
+- `polling_unit_id IS NULL OR ...` consistency rule linking unit to the report's verified-area scope.
+- Prevent mutation of `author_id`, `scope_area_id`, creation time and verified-area fields through user-facing update grants/policies.
 
 ## 7. RLS policy matrix
 
@@ -166,27 +171,29 @@ All exposed application tables require RLS enabled and reviewed. Policies are op
 
 | Table | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
-| `states`, `lgas`, `wards`, `polling_units` | Public read for active reference rows where intended | Trusted seed/admin only | Trusted admin only | Normally restricted to migration/admin process |
+| `administrative_areas` and memberships | Public read of active rows | No client grant | No client grant | No client grant |
+| `reference_data_sources` and `administrative_area_sources` | No client grant/policy in Milestone 1 | No client grant | No client grant | No client grant |
 | `profiles` | User reads own profile; privileged staff follow a specific audited support process | Trusted onboarding flow | Only explicitly editable non-security columns | Account deletion workflow only |
-| `identity_verifications` | User sees limited status; full provider data is never exposed | Trusted verification process | Trusted provider callback/function | Retention/deletion procedure only |
-| `engagements` | Authenticated verified users whose LGA matches row, plus explicitly authorised moderation roles | Authenticated verified user; `author_id` and `lga_id` match protected profile | Narrow owner edit rules before a defined state; no scope/owner changes | Normally no citizen delete; moderation removal is a status/audit action |
-| `engagement_comments` | Same LGA as parent engagement and permitted moderation state | Verified user in same LGA as parent | Narrow author edit policy, if allowed | Moderation/retention workflow |
-| `engagement_events` | Same-LGA permitted readers; authorised moderators | Specific transition functions/roles only | No ordinary updates | No ordinary deletes |
+| `identity_verifications` | Safe status projection only; provider details are not exposed | Trusted verification process | Trusted provider callback/function | Retention/deletion procedure only |
+| `geographic_verification_requests` | Owner-safe projection and assigned reviewers | Authenticated owner request | Reviewer workflow only; owner cannot change decisions | Retention procedure only |
+| `engagements` | DEC-018 eligible citizens whose server-resolved LGA matches row, plus explicitly authorised moderation roles | DEC-018 eligible user; `author_id` and `scope_area_id` match protected profile | Narrow owner edit rules before a defined state; no scope/owner changes | Normally no citizen delete; moderation removal is a status/audit action |
+| `engagement_comments` | Same verified-area scope as parent engagement and permitted moderation state | Eligible user in same scope as parent | Narrow author edit policy, if allowed | Moderation/retention workflow |
+| `engagement_events` | Same-area permitted readers; authorised moderators | Specific transition functions/roles only | No ordinary updates | No ordinary deletes |
 | `moderation_reports` | Reporter sees own report status; moderators see assigned queue | Authenticated user with a valid reason | Limited workflow fields | Restricted retention process |
 
-These are policy requirements, not copy/paste SQL. Agents must write operation-specific policies, grants and tests for the real schema. A generic `FOR ALL` policy on profiles is not acceptable because it can let a user change their own verified LGA.
+These are policy requirements, not copy/paste SQL. Agents must write operation-specific policies, grants and tests for the real schema. A generic `FOR ALL` policy on profiles is not acceptable because it can let a user change their own verified area. Exact eligible area types and report visibility rules still require approval.
 
 ## 8. Indexing and query patterns
 
 Create indexes from real query patterns. Initial candidates:
 
-- `engagements(lga_id, moderation_status, created_at DESC, id DESC)` for the feed.
+- `engagements(scope_area_id, moderation_status, created_at DESC, id DESC)` for the feed.
 - `engagements(author_id, created_at DESC)` for own submissions.
 - `engagement_comments(engagement_id, created_at, id)` for detail view.
 - `engagement_events(engagement_id, created_at, id)` for timeline.
 - Relevant unique/indexed foreign keys on reference tables.
 
-Use `EXPLAIN ANALYZE` with representative row counts. Do not partition by LGA at MVP stage. LGA-based table partitioning is not automatically beneficial and can complicate indexes, unique constraints, RLS and operations.
+Use `EXPLAIN ANALYZE` with representative row counts. Do not partition by area at MVP stage. Area-based table partitioning is not automatically beneficial and can complicate indexes, unique constraints, RLS and operations.
 
 ## 9. Migration and seed rules
 
@@ -196,6 +203,9 @@ Use `EXPLAIN ANALYZE` with representative row counts. Do not partition by LGA at
 - Keep seed/reference data separate from production secrets and user data.
 - Add tests for expected constraints and policy behaviour.
 - Never edit an already-applied migration in place; create a forward migration.
+- Generate the local catalogue seed with `npm run generate:geography-seed`; the script validates the ID and full-record digests before writing SQL. Run `npm run validate:geography:seed` before database operations to reject stale or manually altered seed SQL.
+- For local-only validation run `npm run supabase:reset`, `npm run supabase:test`, and `npm run test:geography:api`. `supabase db reset` destroys local database state; do not point it at a shared/production project.
+- There is no destructive production rollback migration. Correct a shared schema through a reviewed forward migration; resolve local development with `npm run supabase:reset`.
 
 
 ## 10. Public officeholder directory and historical records
@@ -212,7 +222,7 @@ Recommended logical entities:
 - `institutional_periods`: dates when an office/institution was active, not yet created, suspended, abolished, replaced or in transition.
 - `jurisdiction_events`: jurisdiction creation, abolition, rename, split, merger and redelimitation with predecessor/successor references and source links.
 
-Extend `jurisdiction_geo_memberships` with effective date ranges and source links. A current LGA must map to State Constituency, Federal Constituency and Senatorial District through official, time-valid relationships. Never assume a one-to-one relationship based on matching names.
+Use `jurisdiction_area_memberships` with effective date ranges and source links. A current local area must map to State Constituency, Federal Constituency and Senatorial District through official, time-valid relationships. Never assume a one-to-one relationship based on matching names.
 
 ### Directory integrity and access
 
@@ -224,4 +234,4 @@ Extend `jurisdiction_geo_memberships` with effective date ranges and source link
 - Public users may read published directory data. Only authorised data stewards/admins may create or modify it. Draft and reviewer-only fields must remain private.
 - User correction submissions create a moderation/review item and cannot directly edit the civic directory.
 
-Full data requirements are in `docs/CIVIC_DIRECTORY.md`.
+Full data requirements are in [CIVIC_DIRECTORY.md](CIVIC_DIRECTORY.md).

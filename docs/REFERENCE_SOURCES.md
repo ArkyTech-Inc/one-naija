@@ -99,3 +99,36 @@ These sources were identified during the December 2026 design review. They are s
 - A third-party aggregator can be useful for discovery but is not the sole authority for publishing a current officeholder.
 
 Do not assume any of these websites offers a public API. Respect terms, robots rules, rate limits and copyright. See `docs/CIVIC_DIRECTORY.md` for the mandatory evidence, review and freshness workflow.
+
+## Nigeria administrative geography and dataset provenance
+
+Reviewed 14 December 2026. These are provenance leads, not an approved production source:
+
+- [xosasx/nigerian-local-government-areas README](https://github.com/xosasx/nigerian-local-government-areas/blob/115524ab9a1c66109c3c6daea9577b0ee7fb1f76/README.md) claims 774 local-area records and acknowledges dr5hn's dataset.
+- [xosasx source commit](https://github.com/xosasx/nigerian-local-government-areas/commit/115524ab9a1c66109c3c6daea9577b0ee7fb1f76), [MIT notice](https://github.com/xosasx/nigerian-local-government-areas/blob/115524ab9a1c66109c3c6daea9577b0ee7fb1f76/LICENSE), and [changelog](https://github.com/xosasx/nigerian-local-government-areas/blob/115524ab9a1c66109c3c6daea9577b0ee7fb1f76/CHANGELOG.md). The latest release listed there is 1.4.0, dated 27 July 2022.
+- [dr5hn/countries-states-cities-database](https://github.com/dr5hn/countries-states-cities-database) and its [ODbL-1.0 licence](https://github.com/dr5hn/countries-states-cities-database/blob/master/LICENSE). The source relationship is acknowledged by xosasx, but the exact lineage and applicable rights for the Nigerian records have not been traced.
+
+The local catalog has an application revision label (`2026-12-14.1`), but not a pinned upstream snapshot identifier or a row-by-row mapping to upstream numeric/Wikidata identifiers. It normalizes IDs into application slugs and expands the FCT label `Abuja` to `Abuja Municipal Area Council`. The existing validator checks counts, uniqueness, FCT names and parent/type relationships; it does not establish official accuracy, complete upstream correspondence, or licensing rights.
+
+No authoritative government source confirming all 774 local records or the `Abuja` → `Abuja Municipal Area Council` mapping has been verified for this catalog. Before a production seed, obtain an authoritative or appropriately licensed source, document its version and terms, and create an auditable crosswalk for every local ID. Legal review or approval of an alternative source is required to resolve the MIT/ODbL provenance issue. Do not infer production reuse permission from the MIT notice alone.
+
+### Milestone 1 local/test seed
+
+The local Supabase seed is generated from One Naija's existing application catalogue version `2026-12-14.1`, preserving all 811 existing application IDs as database `source_key` values. It does not import the comparison-only temikeezy repository or assert a row-by-row connection to xosasx/dr5hn. The seed stores a provenance record for the local application snapshot only; upstream URL, record keys and licence are unset, and provenance status is `unresolved`. This enables local database/provider/RLS testing but is not a production source approval or legal clearance. See [DEC-019](DECISION_LOG.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Official implementation references: [Supabase CLI local development](https://supabase.com/docs/guides/local-development/cli/getting-started), [Supabase CLI configuration](https://supabase.com/docs/guides/local-development/cli/config), [PostgreSQL RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), and [Supabase database testing](https://supabase.com/docs/guides/database/testing). The local stack requires Docker or a compatible container runtime.
+
+### Official partial reference: FCT Area Councils
+
+- [FCTA audited financial statements for the six FCT Area Councils (2020)](https://www.fcta.gov.ng/ova_doc/audited-financial-statements-of-the-six-fct-area-councils-for-the-year-ended-31st-december-2020/) — the official FCTA document index links individual reports for Kwali, Gwagwalada, Kuje, Abaji, AMAC and Bwari. This is primary evidence that FCTA recognises six councils and uses the `AMAC` label. The page does not expand AMAC to the full name or establish that a third-party source's `Municipal`/`Abuja` record is the same unit.
+- [FCTA Auditor-General report for the six Area Councils (2021 financial year)](https://www.fcta.gov.ng/7017-2/) — official FCTA notice linking the report and stating it covers six FCT Area Councils.
+- [INEC Polling Unit Locator](https://cvr.inecnigeria.org/pu) — official interface exposes State, Local Government, Registration Area and Polling Unit selection. The accessible page does not provide a downloadable, versioned reference dataset or reuse terms, so it is a validation lead rather than an approved seed source.
+
+### Alternative candidate: temikeezy/nigeria-geojson-data
+
+Reviewed 14 December 2026 at commit [`3cd13e6088bf72b0873d7d6fa7cf4cf0294ad9a6`](https://github.com/temikeezy/nigeria-geojson-data/commit/3cd13e6088bf72b0873d7d6fa7cf4cf0294ad9a6).
+
+- The [README](https://github.com/temikeezy/nigeria-geojson-data/blob/3cd13e6088bf72b0873d7d6fa7cf4cf0294ad9a6/README.md) describes States, LGAs and Wards and explicitly calls the project MIT-licensed. The [MIT licence](https://github.com/temikeezy/nigeria-geojson-data/blob/3cd13e6088bf72b0873d7d6fa7cf4cf0294ad9a6/LICENSE) is Copyright (c) 2025 Temi. Preserve this notice if any of its material is incorporated.
+- The pinned commit is dated 4 May 2025 and adds the data files in one commit. The README does not identify an upstream source, collection method, authoritative review or row-level identifiers. The MIT declaration does not establish that the dataset is independently sourced or that upstream data rights are cleared.
+- Despite the repository name, the documented files are nested/flat JSON, not GeoJSON feature collections. `states.json` uses `Nassarawa`; `lgas.json` includes the FCT entry `Municipal` and visible misspellings or abbreviations such as `AniochaN`, `EthiopeE`, `Abakalik`, `Esan Centtral` and `Badagary`. These are evidence that the files must not be imported as-is; exact official names and parent relationships need source-backed review.
+- This repository has not been used to create or replace the local catalog. It is a potentially MIT-licensed comparison source, but it does not currently resolve the authoritative-source, provenance, accuracy, or complete-crosswalk gates. Keep existing application IDs and the provider contract unchanged while evaluating it.

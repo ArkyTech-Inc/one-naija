@@ -13,7 +13,7 @@ This file records decisions that materially affect the product, architecture, da
 ### DEC-002 — LGA is the MVP participation boundary
 
 - **Status:** Accepted
-- **Decision:** The first citizen feed and permitted interactions are restricted to the user's verified LGA.
+- **Decision:** The first citizen feed and permitted interactions are restricted to an eligible citizen's server-assigned verified LGA. Eligibility is defined by DEC-018. FCT Area Council participation is not included until separately decided.
 - **Reason:** Establishes a manageable pilot and validates the core geographic participation proposition.
 
 ### DEC-003 — Identity verification is an external approved integration
@@ -32,6 +32,7 @@ This file records decisions that materially affect the product, architecture, da
 
 - **Status:** Accepted
 - **Decision:** `polling_unit_id` is nullable for an LGA-wide report. A non-null polling unit must be verified to belong to the report's LGA.
+- **Scope note:** The generic report-scope field is proposed as `scope_area_id`. A whole verified-area report has no Polling Unit; exact eligible area types and finer-location support remain approval gates.
 - **Reason:** Avoids synthetic “General LGA” data and preserves correct geographic semantics.
 
 ### DEC-006 — RLS is mandatory for exposed application tables
@@ -157,17 +158,43 @@ Copy this block for each new decision:
 - **Date:** 2026-12-14
 - **Decision owner:** Project owner
 - **Decision:** Backend preparation will use Next.js 16 `proxy.ts`, not deprecated `middleware.ts`. `proxy.ts` may route or forward session context but is never the authorization boundary.
-- **Consequences:** Server-side DAL functions resolve identity and eligibility, while PostgreSQL RLS independently enforces row access. This milestone does not add Supabase, Auth, proxy.ts, migrations or secrets.
+- **Consequences:** Server-side DAL functions resolve identity and eligibility, while PostgreSQL RLS independently enforces row access. This decision does not authorize application Auth or `proxy.ts`; the separately approved Milestone 1 scope in DEC-019 authorizes only a local read-only geography database and its migrations.
 - **Revisit when:** Supabase SSR integration is approved for implementation.
 
-### DEC-017 — Proposed generic administrative-area reference model
+### DEC-017 — Generic administrative-area reference model
 
-- **Status:** Proposed — approval required before database implementation
+- **Status:** Accepted in principle — schema and migration require separate review
 - **Date:** 2026-12-14
 - **Context:** The local catalog contains 768 state LGAs and six FCT Area Councils. Treating all 774 records as LGAs makes the `LgaOption`/`area_council` distinction and the proposed `verified_lga_id` relationship inconsistent.
 - **Options considered:** Keep separate `lgas` and Area Council reference tables; or use one typed administrative-area reference table with explicit parent relationships.
-- **Recommendation:** Use `administrative_areas` with stable source keys, an `area_type`, and validated parent relationships. Point a future verified-membership relationship to an administrative-area row constrained to `lga` or `area_council`. Keep representation jurisdictions separate.
+- **Decision:** Adopt the generic `administrative_areas` model in principle, with explicit area types and validated parent relationships. Preserve existing catalogue IDs through stable source-key mappings. Keep representation jurisdictions separate. Verified geography remains nullable until an approved process establishes it.
 - **Compatibility:** Preserve the existing catalog IDs and `getLgasByStateId` provider API for now; expose the generic `AdministrativeAreaOption` type while retaining `LgaOption` as a compatibility alias.
-- **Consequences:** Correctly models FCT membership and permits a later stable mapping from local IDs to database UUIDs. The current schema proposal remains unchanged until this decision is accepted; no migration is authorised by this proposal.
-- **Revisit when:** The product owner approves or rejects the proposed future database model.
-- **References:** `docs/DATA_MODEL.md`, `docs/FRONTEND_UX.md`, and `docs/THIRD_PARTY_NOTICES.md`.
+- **Consequences:** Correctly models FCT Area Council records and permits a later stable mapping from local IDs to database UUIDs. State LGAs remain the initial participation boundary; FCT Area Council participation requires a separate decision. Table/relationship constraints and all migration SQL remain subject to review. This decision does not authorize a migration.
+- **Revisit when:** A reviewed official source or implementation-level schema decision changes the model.
+- **References:** [DATA_MODEL.md](DATA_MODEL.md) and [BACKEND_ARCHITECTURE_SPEC.md](BACKEND_ARCHITECTURE_SPEC.md).
+
+### DEC-018 — Initial citizen reporting eligibility
+
+- **Status:** Accepted
+- **Date:** 2026-12-14
+- **Context:** The first reporting release needs an explicit trust boundary without introducing multiple reporting classifications.
+- **Decision:** Only verified citizens may submit formal civic reports. A verified citizen must have an active authenticated account, approved identity verification through an authorized process, approved geographic verification, a non-null server-assigned verified LGA, and no active suspension or other access restriction. Identity and geographic verification remain independent; neither alone grants reporting access. The same combined eligibility is required for the permitted local feed.
+- **Explicit exclusions:** Unverified users cannot submit reports; declared geography and client-supplied verification flags cannot establish eligibility; anonymous reporting is not allowed; NIN must not be collected, stored, or hashed.
+- **Geographic scope:** State LGAs remain the initial participation boundary. FCT Area Council participation requires its own explicit decision.
+- **Security consequences:** Resolve eligibility and authorship server-side and enforce access through the DAL and PostgreSQL RLS. Keep report history immutable and moderation separate from case status. Missing, pending, failed, suspended, conflicting, or otherwise restricted states fail closed for feed and reporting access.
+- **Implementation boundary:** This decision does not authorize a Supabase integration, migration, or identity-verification provider. Verification remains unavailable until its legal, provider, and privacy gates are satisfied.
+- **Revisit when:** New evidence warrants a formal architecture decision; do not reopen during database implementation by default.
+- **References:** [BACKEND_ARCHITECTURE_SPEC.md](BACKEND_ARCHITECTURE_SPEC.md), [SECURITY_PRIVACY.md](SECURITY_PRIVACY.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [DATA_MODEL.md](DATA_MODEL.md).
+
+### DEC-019 — Local geography foundation and current-snapshot memberships
+
+- **Status:** Accepted for local/test implementation only
+- **Date:** 2026-12-14
+- **Decision owner:** Project owner
+- **Context:** The approved generic administrative-area model needs a minimal, read-only database foundation while the upstream source lineage, licensing, authoritative completeness, and record-level crosswalk remain unresolved. The current catalog contains no sourced boundary-validity dates.
+- **Options considered:** Defer all database implementation until source rights and effective dates are resolved; or build a local/test-only seed from the existing application catalogue, preserving its IDs and recording provenance limitations explicitly.
+- **Decision:** Implement the four geography reference/provenance tables, local Supabase setup, current catalogue seed, read-only public access, server-side provider, and database/API tests for local development. Store each membership as a current snapshot with at most one parent per child. Do not invent validity dates. Preserve the existing application IDs as unique `source_key` values and keep FCT distinct from State.
+- **Explicit limits:** This is not approval of the source as authoritative, not legal clearance, and not approval for production seeding or deployment. Do not import the comparison-only temikeezy dataset, fabricate Ward/Polling Unit rows, configure application Auth, collect/hash NIN, implement identity/geographic verification, or build reporting.
+- **Consequences:** All seeded provenance rows identify only the One Naija application snapshot and leave upstream source keys, URL, and licence unset. Source lineage and reuse rights remain unresolved. Effective-dated administrative membership is deferred until supported by reviewed source dates and a separate migration decision.
+- **Revisit when:** A qualified source/licensing review is complete, authoritative records and a complete source-key crosswalk are available, or temporal membership requirements are approved.
+- **References:** [BACKEND_ARCHITECTURE_SPEC.md](BACKEND_ARCHITECTURE_SPEC.md), [DATA_MODEL.md](DATA_MODEL.md), [REFERENCE_SOURCES.md](REFERENCE_SOURCES.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

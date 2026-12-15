@@ -2,15 +2,28 @@
   "name": "one-naija",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "validate:geography": "node scripts/validate-geography.mjs",
+    "generate:geography-seed": "npm run validate:geography && node scripts/generate-geography-seed.mjs",
+    "validate:geography:seed": "npm run validate:geography && node scripts/generate-geography-seed.mjs --check",
+    "supabase:start": "supabase start",
+    "supabase:stop": "supabase stop",
+    "supabase:reset": "npm run validate:geography:seed && supabase db reset",
+    "supabase:seed": "npm run validate:geography:seed && supabase db seed",
+    "supabase:test": "npm run validate:geography:seed && supabase test db",
+    "test:geography:api": "node --env-file-if-exists=.env.local scripts/test-geography-api.mjs",
+    "test:geography:provider": "node --env-file-if-exists=.env.local scripts/test-geography-provider.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -22,6 +35,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "supabase": "3.6.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

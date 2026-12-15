@@ -4,19 +4,18 @@
 
 Build one secure vertical slice at a time. The order below deliberately puts privacy, geographic integrity and RLS before feature breadth. Do not begin nationwide onboarding until the pilot and identity/legal dependencies are resolved.
 
-## Phase 0 — Decisions and launch prerequisites
+## Phase 0 — Geography source validation and migration planning
 
-**Outcome:** No unresolved foundational assumption is hidden in code.
+**Outcome:** Validate the geography foundation and prepare a reviewed migration plan without implementing authentication, identity verification, or reporting.
 
-- Confirm the pilot LGA and the source/version of geographic reference data.
-- Confirm who owns and operates One Naija and who is responsible for data protection/security.
-- Obtain legal/privacy review of the proposed identity verification and civic-content processing.
-- Establish an authorised identity verification route or formally keep production verification disabled.
-- Define moderation policy, appeals, support and report visibility.
-- Define deletion/retention, breach response, backup and restore expectations.
-- Decide whether comments are in the first pilot or a later slice.
+- **Current status:** Structural validation passes for 37 jurisdictions and 774 local areas. The xosasx candidate's upstream lineage/licensing is unresolved. The temikeezy repository is comparison-only and has not been imported. No authoritative source or complete row-level crosswalk is established. DEC-019 approves a local/test-only geography implementation and current-snapshot memberships; production data and deployment gates remain open.
+- Run `npm run validate:geography` against the current 37 jurisdiction and 774 local-area records. Treat this as structural validation, not proof that the community source is authoritative.
+- Confirm the source, licence, version and provenance; assess whether it is suitable as the pilot reference source.
+- Finalize administrative-area types and parent/child relationships. Keep State LGA as the initial participation boundary; record FCT Area Council participation as a separate decision.
+- Verify complete, unique, stable `source_key` mappings while preserving existing catalogue IDs, names, types, parent relationships and provider contracts. The validator pins both the ID-set and full-record digests; evidence-backed corrections require an explicit baseline review.
+- Review the proposed SQL schema, constraints, grants and RLS policies; prepare the migration plan for human review.
 
-**Exit gate:** A documented decision exists for each item. Raw NIN collection is not used as a temporary workaround.
+**Exit gate:** Structural data counts/relationships and stable IDs validate. Source authority, licensing and provenance, the upstream snapshot and full crosswalk remain mandatory before production seeding. The separate DEC-019 local/test schema approval is recorded; no source or legal clearance is implied. Do not introduce application authentication, identity verification, report data, or reporting functionality here.
 
 ## Phase 1 — Repository foundation and design shell
 
@@ -36,33 +35,31 @@ Build one secure vertical slice at a time. The order below deliberately puts pri
 
 ## Phase 2 — Supabase foundation and geographic reference model
 
-**Outcome:** A secure database foundation with tested RLS.
+**Outcome:** A local/test-only, read-only geography backend that preserves the current catalog contract.
 
-- Configure Supabase Auth SSR clients.
-- Add SQL migrations for states, LGAs, wards and polling units as required by pilot data.
-- Add profiles and identity-verification adapter boundary.
-- Add grants, RLS and database constraints with the schema.
-- Import reviewed geographic reference data and record its source/version.
-- Add local/test identities using synthetic data only.
-- Add the complete cross-LGA security test matrix.
+- **Implementation status:** Migration, catalog generator/seed, server-only Supabase provider, Next.js Route Handlers, pgTAP tests and PostgREST authorization test are present. Local database/API execution is pending a Docker-compatible runtime.
+- The source and legal gates remain unresolved; DEC-019 permits the checked-in catalog only in local/test databases. Do not use it as an approved production source.
+- Use a current-snapshot membership table (one parent per child); do not fabricate effective dates, Ward rows or Polling Unit rows.
+- Preserve `getStates()` and `getLgasByStateId()` and all 811 existing application IDs.
+- Expose active reference reads only; deny ordinary anonymous/authenticated-client writes and protect provenance tables from client access.
 
-**Exit gate:** RLS prevents cross-LGA access and users cannot change their verified location. Production identity verification remains disabled until Phase 0 is satisfied.
+**Exit gate:** A clean migration/seed and repeat seed pass; current IDs/types/relationships validate; SQL integrity and anonymous/authenticated PostgREST tests pass. No application Auth, user profile, identity data, verification or report data exists in this phase.
 
 ## Phase 3 — Citizen reporting vertical slice
 
-**Outcome:** A verified pilot user can submit a report and see it in the correct LGA.
+**Outcome:** After the legal, privacy, verification, and schema gates are approved, a verified citizen can use the permitted local feed and submit a formal report.
 
-- Implement onboarding states and protected profile resolution.
-- Implement LGA feed with bounded cursor pagination.
-- Implement report form, server validation, rate limit and transaction-safe write.
+- Integrate Supabase Auth SSR and create the profile/authorization DAL with nullable verified-area fields.
+- Implement identity and geographic verification as separate workflows only after their approval gates are satisfied. If no approved route exists, keep eligibility unavailable and protected data inaccessible.
+- Enforce DEC-018: active authenticated account, approved identity verification, approved geographic verification, non-null server-assigned verified LGA, and no suspension or other access restriction. No anonymous reporting; declared geography and client flags never establish eligibility.
+- Keep identity and geographic verification independent; neither alone unlocks the feed or reporting. FCT Area Council participation remains excluded until a separate decision.
+- Implement the authorized-area feed with bounded cursor pagination.
+- Implement report form, server validation, rate limit and transaction-safe write; derive author and scope on the server.
 - Implement issue detail and status timeline.
-- Add the civic directory's logical tables/source references and a reviewed current-officeholder dataset for the pilot LGA.
-- Map the pilot LGA to its correct LGA, State Assembly, Federal House, Senatorial and State Executive offices using verified jurisdiction memberships.
-- Add the compact `Your representatives` feed/dashboard module and a current office profile view. Do not require the full national historical archive for this pilot slice.
 - Implement empty/error/loading/success and unverified/stale-data states.
-- Add functional, RLS, directory-provenance, E2E and responsive tests.
+- Add functional, RLS, E2E and responsive tests, including forged-field and cross-area denial cases.
 
-**Exit gate:** Report LGA is derived server-side; direct forged cross-LGA writes fail; pilot officeholders are correctly mapped, source-linked and date-stamped; uncertain records are labelled; UI only confirms writes after commit.
+**Exit gate:** Only DEC-018 eligible citizens can read the permitted local feed or submit formal reports; pending, failed, missing, suspended, forged, and cross-area cases fail at both DAL and RLS; identity/legal gates are satisfied before real onboarding; UI confirms writes only after commit.
 
 ## Phase 4 — Moderation and discussion loop
 
@@ -88,10 +85,10 @@ Build one secure vertical slice at a time. The order below deliberately puts pri
 
 **Exit gate:** Pilot owners can operate the service, users understand visibility/privacy, and key product assumptions have evidence.
 
-## Phase 6 — Historical civic record and national directory expansion
+## Phase 6 — Historical civic record and national directory
 
-The current-officeholder pilot module is already part of Phase 3. Phase 6 expands the directory into a sourced historical/civic-education resource and broadens coverage beyond the pilot.
-
+- Build the directory data model and review workflow as a separate slice; do not block the first reporting vertical slice on national directory completeness.
+- Add a sourced current-officeholder summary only for jurisdictions whose mappings and incumbents have been reviewed.
 - Research previous officeholders and terms for the pilot jurisdictions from 1960 onward where records exist.
 - Add office/institution existence periods and jurisdiction creation, split, merger, renaming and redelimitation events.
 - Add sourced explanations for periods before a state/LGA/constituency existed and periods when elected institutions were suspended or replaced.
@@ -115,4 +112,4 @@ Only after the pilot demonstrates usefulness:
 
 ## Scope control
 
-An agent must not expand to national historical-archive coverage while Phase 2 security or Phase 3 reporting and the pilot current-officeholder directory are incomplete. New scope requires an explicit decision and acceptance criteria.
+An agent must not expand to national historical-archive coverage while Phase 2 geography integrity or Phase 3 reporting security is incomplete. New scope requires an explicit decision and acceptance criteria.

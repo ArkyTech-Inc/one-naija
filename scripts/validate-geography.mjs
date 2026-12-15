@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
 const source = await readFile(
   new URL("../lib/geography/reference-data.ts", import.meta.url),
   "utf8",
+);
+const baseline = JSON.parse(
+  await readFile(new URL("./geography-baseline.json", import.meta.url), "utf8"),
 );
 
 function readArray(name) {
@@ -28,6 +32,7 @@ const fctCouncilNames = [
   "Kuje",
   "Kwali",
 ];
+const expectedSourceKeyDigest = baseline.sourceKeyDigest;
 
 assert.equal(states.length, 37, "Expected 36 states and the FCT.");
 assert.equal(states.filter((state) => state.kind === "state").length, 36);
@@ -50,6 +55,45 @@ assert.equal(
   "Jurisdiction names must be unique.",
 );
 assert.equal(new Set(areas.map((area) => area.id)).size, areas.length);
+const catalogueIds = [...states, ...areas].map((record) => record.id);
+assert.equal(
+  new Set(catalogueIds).size,
+  catalogueIds.length,
+  "Jurisdiction and area IDs must be unique in the shared source-key namespace.",
+);
+const catalogueIdDigest = createHash("sha256")
+  .update([...catalogueIds].sort().join("\n"))
+  .digest("hex");
+assert.equal(
+  catalogueIdDigest,
+  expectedSourceKeyDigest,
+  "The catalog source-key set changed; review and explicitly update its baseline.",
+);
+
+const catalogueRecords = [
+  ...states.map((state) => ({
+    sourceKey: state.id,
+    name: state.name,
+    areaType: state.kind,
+    catalogueCode: state.code,
+    parentSourceKey: null,
+  })),
+  ...areas.map((area) => ({
+    sourceKey: area.id,
+    name: area.name,
+    areaType: area.kind,
+    catalogueCode: null,
+    parentSourceKey: area.stateId,
+  })),
+];
+const catalogueRecordDigest = createHash("sha256")
+  .update(JSON.stringify(catalogueRecords))
+  .digest("hex");
+assert.equal(
+  catalogueRecordDigest,
+  baseline.catalogueRecordDigest,
+  "The catalog names, types, codes, order or parent mappings changed; review the full-record baseline.",
+);
 
 const namesByState = new Set();
 for (const area of areas) {

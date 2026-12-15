@@ -12,7 +12,7 @@ A feature is accepted only when its expected behaviour, failure states, accessib
 | Unit | Validators, business rules, status transitions, formatters | Vitest or the existing unit runner. |
 | Component | Form behaviour, loading/error states, accessibility semantics | React Testing Library and axe where useful. |
 | Integration | DAL, Supabase queries, transaction functions, constraints | Local/test Supabase project; isolated test data. |
-| RLS/security | Cross-LGA read/write denial, role checks, protected profile fields | Automated SQL/API tests using distinct test identities. |
+| RLS/security | Cross-area read/write denial, role checks, protected profile fields | Automated SQL/API tests using distinct test identities. |
 | E2E | Sign-up/sign-in, onboarding, feed, report creation and issue timeline | Playwright. |
 | Accessibility | Keyboard, focus, screen reader semantics, contrast, zoom and responsive layout | axe checks plus manual testing. |
 | Performance | Bundle, feed pagination, query plans, Web Vitals, load behaviour | Browser tooling, `EXPLAIN ANALYZE`, controlled load test. |
@@ -21,12 +21,34 @@ Use the repo's existing tools when suitable. Do not add multiple overlapping tes
 
 ## 3. Mandatory security test matrix
 
+### Milestone 1 geography database/API checks
+
+The local geography foundation must pass all of these checks before any shared or production deployment:
+
+- `npm run validate:geography` validates the 37 jurisdiction records, 774 local areas and pinned digest for all 811 stable application IDs.
+- `npm run generate:geography-seed` validates first, then generates the seed without editing IDs or importing external comparison data.
+- `npm run validate:geography:seed` confirms the checked-in seed exactly matches the validated catalog.
+- `npm run supabase:reset` succeeds on a clean local database and on a repeat run; verify 36 State, one FCT, 768 LGA, six Area Council, 774 current memberships, and zero Ward/Polling Unit rows.
+- `npm run supabase:seed` reruns against the populated local database and succeeds without changing counts or mappings.
+- `npm run supabase:test` verifies table/RLS existence, counts, valid hierarchy, duplicate source-key rejection, invalid parent-child rejection, and duplicate/contradictory membership rejection.
+- `npm run test:geography:api` exercises the actual local PostgREST API as anonymous and synthetic authenticated clients. Both may read active geography rows; neither may read provenance metadata or insert, update, or delete any of the four reference/provenance tables.
+- `npm run test:geography:provider` compares every Next.js Route Handler DTO with the existing catalog while the app is running locally; it verifies all 37 jurisdictions and all 774 area IDs, names, types and parent IDs.
+- Keep synthetic Auth identities and the local publishable key limited to the local test environment. Never use a service-role key in the application or this test.
+- These tests do not validate the data's official accuracy, source lineage, licensing rights, production suitability, authentication integration, identity verification, or reporting eligibility.
+
+The local Supabase stack requires Docker or a compatible runtime. If it is unavailable, report the migration, database tests, and API authorization tests as not run—not passed.
+
 Create separate test users and seed data for at least:
 
-- verified citizen A in LGA A;
-- verified citizen B in LGA B;
-- unverified user;
-- suspended user;
+- verified citizen A in authorized area A;
+- verified citizen B in authorized area B;
+- authenticated user with neither verification approved;
+- identity-approved user with geography pending;
+- geography-approved user with identity pending;
+- identity verification pending, failed, missing, or suspended;
+- geographic verification pending, failed, missing, or revoked/suspended;
+- user with both verifications approved but no verified-area assignment;
+- suspended or otherwise restricted user;
 - moderator with explicit role;
 - platform administrator with explicit role;
 - anonymous unauthenticated caller.
@@ -35,22 +57,32 @@ Required assertions:
 
 | Scenario | Expected result |
 |---|---|
-| Citizen A reads LGA A report | Allowed if the report is published and otherwise visible. |
-| Citizen A reads LGA B report by guessed UUID | Denied/not found without leaking private existence. |
-| Citizen A inserts report with LGA B | Denied by server and RLS. |
+| Anonymous visitor reads public pages | Allowed; private feed/profile data remains inaccessible. |
+| Anonymous visitor submits a formal report | Denied. |
+| Authenticated, unverified user reads own profile and approved onboarding/status | Allowed. |
+| Identity approved, geography pending | Own profile/status only; feed and report denied. |
+| Geography approved, identity pending | Own profile/status only; feed and report denied. |
+| Identity verification failed or missing, geography approved | Feed and report denied. |
+| Geographic verification failed or missing, identity approved | Feed and report denied. |
+| Identity verification is suspended, or geographic verification is revoked/suspended | Feed and report denied. |
+| Both verifications approved but verified LGA is null | Feed and report denied. |
+| User's only verified area is an FCT Area Council in the initial release | Feed and report denied until FCT participation is separately approved. |
+| Account is suspended or otherwise restricted | Feed and report denied; other access follows the approved suspension policy. |
+| Active user with both verifications approved and server-assigned LGA | Permitted local feed and formal reporting allowed, subject to report visibility and validation rules. |
+| Citizen A reads a visible report in area A | Allowed if the report is published and otherwise visible. |
+| Citizen A reads area B report by guessed UUID | Denied/not found without leaking private existence. |
+| Citizen A inserts a report with area B scope | Denied by server and RLS. |
 | Citizen A forges another user's `author_id` | Denied. |
-| Citizen A changes own `verified_lga_id` | Denied. |
-| Unverified user reads the protected feed | Denied. |
-| Unverified user submits a report | Denied. |
-| User alters a report's LGA after creation | Denied. |
-| Citizen from another LGA comments on report | Denied. |
+| Citizen A changes own `verified_area_id` or area type | Denied. |
+| User alters a report's `scope_area_id` after creation | Denied. |
+| Citizen from another area comments on report | Denied. |
 | Citizen changes report status to `resolved` | Denied unless an explicitly approved workflow permits it. |
 | Citizen requests moderator/admin data | Denied. |
 | Moderator moderates assigned content | Allowed only within assigned permissions and recorded in audit history. |
 | Unauthenticated request invokes a Server Action directly | Denied. |
 | Invalid payload or oversized text | Rejected with safe validation feedback. |
 | Rate-limit threshold exceeded | HTTP 429 or equivalent controlled result. |
-| Cached feed requested by another identity | No cross-user/LGA data leakage. |
+| Cached feed requested by another identity | No cross-user/area data leakage. |
 
 Test direct database API access, not only the rendered UI. RLS tests must exercise both positive and negative paths.
 
@@ -58,7 +90,7 @@ Test direct database API access, not only the rendered UI. RLS tests must exerci
 
 - Sign-up, email confirmation, sign-in, sign-out and password reset.
 - Verification pending/success/failure/support-required states.
-- Feed filtering by authenticated LGA.
+- Feed filtering by authenticated, server-resolved area under the approved participation policy.
 - Cursor pagination without duplicates or skipped rows under concurrent insertions where practical.
 - Report validation, persistence and confirmation after commit.
 - Case status changes with an immutable history event.
