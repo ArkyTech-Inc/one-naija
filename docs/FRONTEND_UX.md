@@ -101,6 +101,10 @@ After sign-up and required email confirmation, send the user to `/onboarding/sta
 
 If production identity verification is not yet approved or integrated, show the clearly labelled unavailable/pilot-pending state. Never bypass this gate by setting a profile to verified in the browser or by accepting an arbitrary LGA selection as proof.
 
+**Local demo exception (DEC-024):** When the server-side demo gate is enabled for local development, confirmed-email users may enter a clearly labelled simulation. The declared area is context only, not a verified location. Fictional feed records and simulated report/status changes stay in that browser's local storage; the UI must say that nothing is submitted to Supabase or public authorities. This mode must not be enabled in production or from a non-local origin.
+
+The demo report flow should support create, list, detail, a visible status timeline, simulated status progression, and clearing browser-local demo records. Invalid/corrupted local data must produce an explicit recovery message rather than being silently treated as an empty list. No real personal or sensitive content should be entered.
+
 ### Authenticated application navigation
 
 The authenticated experience has its own app shell and navigation. MVP destinations:

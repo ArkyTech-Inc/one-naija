@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
-import { requireCitizenEligibility } from "@/lib/auth/dal";
+import { DemoFeed } from "@/components/demo/demo-feed";
+import { requireDemoAccess } from "@/lib/auth/dal";
 
 export const metadata: Metadata = {
   title: "Local feed",
@@ -27,27 +25,12 @@ export default function FeedPage() {
 
 async function FeedContent() {
   await connection();
-  await requireCitizenEligibility();
-
+  const profile = await requireDemoAccess();
   return (
-    <div className="space-y-8">
-      <PageHeader
-        title="Local feed"
-        eyebrow="Verified location: not connected"
-        description="This preview has no local report data. No activity or representative information is fabricated."
-        actions={
-          <Link
-            href="/app/reports/new"
-            className="inline-flex min-h-11 items-center justify-center rounded-sm bg-primary px-5 py-3 font-semibold text-white"
-          >
-            Report an issue
-          </Link>
-        }
-      />
-      <EmptyState
-        title="No feed available"
-        description="The local feed will be shown here after authentication and LGA eligibility are implemented."
-      />
-    </div>
+    <DemoFeed
+      userId={profile.user.id}
+      stateName={profile.declaredArea?.jurisdiction.name ?? null}
+      areaName={profile.declaredArea?.name ?? null}
+    />
   );
 }

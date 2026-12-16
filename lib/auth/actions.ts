@@ -7,6 +7,7 @@ import type { AuthActionState } from "@/lib/auth/action-state";
 import {
   getAuthenticatedUser,
 } from "@/lib/auth/dal";
+import { isDemoModeEnabled } from "@/lib/demo/config";
 import { serverGeographyProvider } from "@/lib/geography/server-provider";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -139,8 +140,9 @@ export async function signUpAction(
 
     return {
       status: "success",
-      message:
-        "If the address can be registered, a confirmation email will be sent. Confirm it before signing in. Feed and reporting access remain unavailable.",
+      message: isDemoModeEnabled()
+        ? "If the address can be registered, a confirmation email will be sent. Confirm it to enter the clearly labeled demo; this does not verify identity."
+        : "If the address can be registered, a confirmation email will be sent. Confirm it before signing in. Feed and reporting access remain unavailable.",
     };
   } catch (error) {
     logFailure("Supabase sign-up request failed.", error);
@@ -187,7 +189,7 @@ export async function signInAction(
     };
   }
 
-  redirect("/onboarding/status");
+  redirect(isDemoModeEnabled() ? "/app/feed" : "/onboarding/status");
 }
 
 export async function saveDeclaredAreaAction(

@@ -144,6 +144,8 @@ Supabase Auth is the only intended authentication provider. Auth proves an accou
 
 Use the supported cookie-based Supabase SSR integration for the installed Next.js version. Verify claims/user identity server-side using the current official guide; do not trust unvalidated session data for authorization. `proxy.ts` may refresh/route but cannot grant access. Every protected read and mutation is checked in the DAL and independently by RLS.
 
+**Local demo exception (DEC-024):** A clearly labelled development-only simulation may be opened after confirmed-email sign-in when the explicit server-side flag and HTTP localhost origin checks pass. This frontend demo is not an eligibility state or a backend entity: synthetic feed fixtures and demo reports/status events exist only in the browser's local storage. No Supabase civic/report writes or verified-profile changes are permitted. Production remains fail-closed.
+
 **Implemented entity — `profiles` (migration execution pending):**
 
 - **Purpose:** Store the minimum application profile associated with a Supabase Auth account; Auth remains the identity/session source.

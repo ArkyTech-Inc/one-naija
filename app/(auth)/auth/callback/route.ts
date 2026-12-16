@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isDemoModeEnabled } from "@/lib/demo/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 function noStoreRedirect(url: URL) {
@@ -28,7 +29,10 @@ export async function GET(request: NextRequest) {
     }
 
     return noStoreRedirect(
-      new URL("/onboarding/status", requestUrl.origin),
+      new URL(
+        isDemoModeEnabled() ? "/app/feed" : "/onboarding/status",
+        requestUrl.origin,
+      ),
     );
   } catch (error) {
     console.error("Email confirmation callback failed.", {

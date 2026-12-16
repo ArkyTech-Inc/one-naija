@@ -1,6 +1,6 @@
 # Data Model — One Naija
 
-> **Backend design authority:** This document summarizes the domain constraints. The detailed contract is in [BACKEND_ARCHITECTURE_SPEC.md](BACKEND_ARCHITECTURE_SPEC.md). DEC-019 authorizes the current-snapshot geography schema for local/test use only. The Auth/profile slice is implemented for a non-production sandbox, but its migration and API tests still require execution. Identity/geographic verification and reporting remain unavailable.
+> **Backend design authority:** This document summarizes the domain constraints. The detailed contract is in [BACKEND_ARCHITECTURE_SPEC.md](BACKEND_ARCHITECTURE_SPEC.md). DEC-019 authorizes the current-snapshot geography schema for local/test use only. The Auth/profile slice is implemented for a non-production sandbox, but its migration and API tests still require execution. Identity/geographic verification and formal backend reporting remain unavailable; DEC-024's local demo reports are browser-only and are not database entities.
 
 ## 1. Modelling rules
 

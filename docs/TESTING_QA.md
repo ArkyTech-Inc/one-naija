@@ -46,6 +46,14 @@ The local Supabase stack requires Docker or a compatible runtime. If it is unava
 - In the hosted non-production sandbox, require email confirmation and add only `${APP_URL}/auth/callback` to allowed redirects. Test sign-up, the email callback, sign-in, status/profile access and fail-closed redirects from feed/report routes using a synthetic account.
 - Do not interpret these tests as verification approval or production readiness. Do not submit a real NIN or identity document.
 
+### Local demo checks (DEC-024)
+
+- `npm run test:demo` validates browser-local report round-tripping, account-key scoping, status history progression, and explicit handling of corrupted data.
+- Verify the demo gate is false when the flag is absent/false, outside development, or when `APP_URL` is not an HTTP localhost origin. Production routes must remain fail-closed regardless of the flag.
+- With a confirmed synthetic account and local demo mode enabled, verify feed, dashboard, report create/list/detail, simulated status history, clearing local data, and the persistent demo notice.
+- Confirm report actions do not call Supabase mutations, verified profile fields remain unchanged, and demo reports are absent after clearing browser storage.
+- Do not use real identity data or submit real reports. The browser-local demo is not evidence that RLS/API reporting authorization works.
+
 Create separate test users and seed data for at least:
 
 - verified citizen A in authorized area A;

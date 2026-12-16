@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:demo": "node --test scripts/test-demo-report-store.mjs scripts/test-demo-config.mjs",
     "validate:geography": "node scripts/validate-geography.mjs",
     "generate:geography-seed": "npm run validate:geography && node scripts/generate-geography-seed.mjs",
     "validate:geography:seed": "npm run validate:geography && node scripts/generate-geography-seed.mjs --check",

@@ -62,7 +62,16 @@ Civic reports and discussion may reveal political opinions, affiliations or othe
 - Never place service-role/secret keys in a `NEXT_PUBLIC_` variable or browser bundle.
 - Server actions validate sign-up/sign-in payloads with Zod. Profile reads use the verified Auth subject; the public client cannot insert profiles or update verified-area columns.
 - A declared location is stored as one latest-only owner claim. It is untrusted, may be replaced by its owner, and is never an authorization value. Signup metadata is removed after the database trigger stores the profile and claim.
-- The protected profile and account-status page are available to authenticated owners. Feed, dashboard, report and representative routes redirect to status because identity and geographic verification are not implemented.
+- The protected profile and account-status page are available to authenticated owners. Feed, dashboard, report and representative routes otherwise redirect to status because identity and geographic verification are not implemented; DEC-024 permits only a separate local browser simulation under its strict development gate.
+
+### Local development demo boundary (DEC-024)
+
+- `ONE_NAIJA_DEMO_MODE=true` is accepted only when `NODE_ENV=development` and the configured application origin is HTTP localhost. This switch is checked server-side; it is not a `NEXT_PUBLIC_` setting.
+- The demo is a simulation, not an eligibility grant. Confirmed email proves inbox control only. The profile's verified-area fields remain unchanged and the declared area is used only as unverified display context.
+- Demo report data and simulated status transitions are stored in browser local storage, namespaced by the authenticated subject for convenience. Browser storage is user-editable and is not an authorization boundary or durable system of record.
+- No demo report, status change, or sample feed item is written to Supabase or sent to a public authority. The interface must label all such content fictional and advise users not to enter real personal/sensitive information.
+- The server-side gate must fail closed in production, on HTTPS/remote origins, and when the flag is absent. The protected app layout's notice is persistent while the mode is enabled.
+- This exception does not modify DEC-018 or make the real report and verification routes available.
 
 ## 5. Authorisation and RLS
 

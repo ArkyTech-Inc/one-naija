@@ -2,8 +2,10 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { AppNavigation } from "@/components/layout/app-navigation";
+import { DemoModeNotice } from "@/components/demo/demo-mode-notice";
 import { signOutAction } from "@/lib/auth/actions";
 import { requireAuthenticatedUser } from "@/lib/auth/dal";
+import { isDemoModeEnabled } from "@/lib/demo/config";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
@@ -26,6 +28,7 @@ async function AuthenticatedAppLayout({
 }) {
   await connection();
   const user = await requireAuthenticatedUser();
+  const demoMode = isDemoModeEnabled();
 
   return (
     <>
@@ -35,6 +38,7 @@ async function AuthenticatedAppLayout({
       >
         Skip to main content
       </a>
+      {demoMode ? <DemoModeNotice /> : null}
       <div className="md:flex md:min-h-dvh">
         <aside className="hidden w-[240px] shrink-0 border-r border-border bg-canvas md:flex md:flex-col">
           <div className="border-b border-border px-5 py-4">
@@ -46,7 +50,7 @@ async function AuthenticatedAppLayout({
             <AppNavigation />
           </div>
           <div className="border-t border-border px-5 py-4 text-sm text-text-muted">
-            Civic access is unavailable
+            {demoMode ? "Local demo only" : "Civic access is unavailable"}
           </div>
         </aside>
 
@@ -57,7 +61,7 @@ async function AuthenticatedAppLayout({
                 One Naija
               </Link>
               <p className="min-w-0 truncate text-sm text-text-muted">
-                {user.email ?? "Signed in"} · verification unavailable
+                {user.email ?? "Signed in"} · {demoMode ? "demo account" : "verification unavailable"}
               </p>
               <form action={signOutAction}>
                 <button

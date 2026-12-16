@@ -12,6 +12,7 @@ import { FormField } from "@/components/ui/form-field";
 
 type SignUpFormProps = {
   provider?: GeographyProvider;
+  demoMode?: boolean;
 };
 
 const fieldOrder = ["fullName", "email", "password", "stateId", "areaId"] as const;
@@ -23,7 +24,7 @@ const fieldIds: Record<(typeof fieldOrder)[number], string> = {
   areaId: "declared-area",
 };
 
-export function SignUpForm({ provider }: SignUpFormProps) {
+export function SignUpForm({ provider, demoMode = false }: SignUpFormProps) {
   const [state, formAction, pending] = useActionState(
     signUpAction,
     initialAuthActionState,
@@ -108,8 +109,9 @@ export function SignUpForm({ provider }: SignUpFormProps) {
       <div className="border-t border-border pt-5">
         <p className="text-sm font-semibold text-primary">Declared location</p>
         <p className="mt-2 text-sm text-text-muted">
-          This is an unverified claim, not proof of residency or identity. It does
-          not grant feed or reporting access.
+          {demoMode
+            ? "This remains an unverified claim, not proof of residency or identity. It only personalizes the local demo and grants no real civic access."
+            : "This is an unverified claim, not proof of residency or identity. It does not grant feed or reporting access."}
         </p>
       </div>
 

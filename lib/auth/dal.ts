@@ -1,6 +1,7 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
+import { isDemoModeEnabled } from "@/lib/demo/config";
 import type { DatabaseAreaType } from "@/lib/geography/database.types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -19,6 +20,11 @@ export type OwnProfileOverview = {
     sourceKey: string;
     name: string;
     type: "lga" | "area_council";
+    jurisdiction: {
+      sourceKey: string;
+      name: string;
+      type: "state" | "fct";
+    };
   } | null;
 };
 
@@ -59,6 +65,15 @@ export async function requireAuthenticatedUser(): Promise<AuthenticatedUser> {
 export async function requireCitizenEligibility(): Promise<never> {
   await requireAuthenticatedUser();
   redirect("/onboarding/status");
+}
+
+export async function requireDemoAccess(): Promise<OwnProfileOverview> {
+  await requireAuthenticatedUser();
+  if (!isDemoModeEnabled()) {
+    redirect("/onboarding/status");
+  }
+
+  return getOwnProfileOverview();
 }
 
 export async function getOwnProfileOverview(): Promise<OwnProfileOverview> {
@@ -108,10 +123,49 @@ export async function getOwnProfileOverview(): Promise<OwnProfileOverview> {
       throw new Error("Your declared location could not be resolved.");
     }
 
+    const { data: membership, error: membershipError } = await supabase
+      .from("administrative_area_memberships")
+      .select("parent_area_id,parent_area_type")
+      .eq("child_area_id", claimResult.data.declared_area_id)
+      .maybeSingle();
+
+    if (
+      membershipError
+      || !membership
+      || (area.area_type === "lga" && membership.parent_area_type !== "state")
+      || (
+        area.area_type === "area_council"
+        && membership.parent_area_type !== "fct"
+      )
+    ) {
+      throw new Error("Your declared jurisdiction could not be resolved.");
+    }
+
+    const { data: jurisdiction, error: jurisdictionError } = await supabase
+      .from("administrative_areas")
+      .select("source_key,name,area_type")
+      .eq("id", membership.parent_area_id)
+      .eq("is_active", true)
+      .maybeSingle();
+
+    if (
+      jurisdictionError
+      || !jurisdiction
+      || jurisdiction.area_type !== membership.parent_area_type
+      || (jurisdiction.area_type !== "state" && jurisdiction.area_type !== "fct")
+    ) {
+      throw new Error("Your declared jurisdiction could not be resolved.");
+    }
+
     declaredArea = {
       sourceKey: area.source_key,
       name: area.name,
       type: area.area_type,
+      jurisdiction: {
+        sourceKey: jurisdiction.source_key,
+        name: jurisdiction.name,
+        type: jurisdiction.area_type,
+      },
     };
   }
 

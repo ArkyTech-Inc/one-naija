@@ -21,7 +21,10 @@ export function AppNavigation({ mobile = false }: { mobile?: boolean }) {
         className="grid grid-cols-5 border-t border-border bg-canvas"
       >
         {navigation.map((item) => {
-          const active = pathname === item.href;
+          const active =
+            pathname === item.href ||
+            (item.href === "/app/my-reports" &&
+              pathname.startsWith("/app/reports/"));
           return (
             <Link
               key={item.href}

@@ -1,6 +1,6 @@
 # One Naija
 
-One Naija is a civic reporting and engagement product in development. This repository contains the public product website, Supabase email-confirmed account access, a protected own-profile/onboarding area and a read-only geography foundation. Identity and geographic verification are not implemented, so the civic feed, directory and reporting routes remain inaccessible.
+One Naija is a civic reporting and engagement product in development. This repository contains the public product website, Supabase email-confirmed account access, a protected own-profile/onboarding area and a read-only geography foundation. Identity and geographic verification are not implemented. A clearly labelled local demo can simulate the civic feed and browser-local report flow without changing that verification boundary.
 
 ## Requirements
 
@@ -20,7 +20,9 @@ One Naija is a civic reporting and engagement product in development. This repos
    npm run dev
    ```
 
-5. Create a test account with an email address you control, confirm the email and sign in. The account status and profile pages should load. `/app/feed`, dashboard, report, and representatives routes must redirect to `/onboarding/status` until verification is implemented.
+5. To use the local demo, set `ONE_NAIJA_DEMO_MODE=true` in `.env.local`, restart the development server and use a test account with an email address you control. Confirm the email and sign in; the account enters the clearly labelled demo. Leave it unset or false to keep all civic routes fail-closed to `/onboarding/status`.
+
+The demo is enabled only when `NODE_ENV=development`, the flag is true, and `APP_URL` is an HTTP localhost origin. It does not mark a profile verified or write reports to Supabase. Synthetic sample reports and account-created demo reports are stored in that browser's local storage and can be cleared there or in the app. Do not enter real personal or sensitive information. Demo status changes are fictional; no public authority receives anything.
 
 Do not use production credentials or real identity documents/NIN. The app uses only the Supabase publishable key; no service-role key is required.
 
@@ -72,6 +74,7 @@ The seed preserves the 811 existing application IDs as unique `source_key` value
 ## Checks
 
 ```bash
+npm run test:demo
 npm run validate:geography
 npm run validate:geography:seed
 npm run generate:geography-seed

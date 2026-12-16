@@ -53,6 +53,10 @@ The public header/navigation and authenticated app navigation must be separate. 
 
 Creating an authentication account is not equivalent to being a verified resident. Never allow sign-up alone to unlock the LGA feed.
 
+### Local development demo exception (DEC-024)
+
+In local development only, an explicit `ONE_NAIJA_DEMO_MODE=true` flag may open a clearly labelled frontend simulation after confirmed-email sign-in. It is also gated to `NODE_ENV=development` and an HTTP localhost `APP_URL`. This does not verify identity or residency, change a profile's verified fields, or grant access to real civic data. The local demo uses fictional sample feed items and stores user-created demo reports only in browser local storage. Neither is written to Supabase or submitted to an authority. Production and non-local environments remain fail-closed.
+
 ## 4. Product principles
 
 1. **Constituency relevance:** A citizen's default participation space is the citizen's verified LGA.
@@ -108,6 +112,8 @@ Per DEC-018, identity and geographic verification are independent and neither al
 - File/image attachments until upload validation, private storage and malware-handling decisions are implemented.
 - AI moderation, sentiment analysis or sending user content to external AI services.
 - Redis, paid queues, a microservice architecture or database partitioning before measurement demonstrates a need.
+
+The local development demo is a separate simulation, not production MVP reporting. Its records and status changes are fictional and browser-local; DEC-018 remains the only authorization policy for any real feed or report.
 
 ## 7. Core user journeys
 

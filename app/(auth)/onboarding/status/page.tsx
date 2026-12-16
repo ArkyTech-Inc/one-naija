@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusLabel } from "@/components/ui/status-label";
 import { getOwnProfileOverview } from "@/lib/auth/dal";
+import { isDemoModeEnabled } from "@/lib/demo/config";
 
 export const metadata: Metadata = {
   title: "Account status",
@@ -28,13 +29,16 @@ export default function OnboardingStatusPage() {
 async function AccountStatusContent() {
   await connection();
   const profile = await getOwnProfileOverview();
+  const demoMode = isDemoModeEnabled();
 
   return (
     <section className="space-y-6">
       <PageHeader
         title="Account status"
         eyebrow={profile.user.email ?? "Authenticated account"}
-        description="Your account is signed in, but identity and geographic verification are not available."
+        description={demoMode
+          ? "This local demo account is signed in. Identity and geographic verification are not available."
+          : "Your account is signed in, but identity and geographic verification are not available."}
       />
       <dl className="divide-y divide-border border border-border">
         <div className="grid gap-2 px-5 py-4 sm:grid-cols-[220px_1fr]">
@@ -46,13 +50,13 @@ async function AccountStatusContent() {
           <dd><StatusLabel tone="warning">Unavailable</StatusLabel></dd>
         </div>
         <div className="grid gap-2 px-5 py-4 sm:grid-cols-[220px_1fr]">
-          <dt className="font-semibold">Civic feed and reporting</dt>
-          <dd><StatusLabel tone="warning">Unavailable</StatusLabel></dd>
+          <dt className="font-semibold">{demoMode ? "Local demo" : "Civic feed and reporting"}</dt>
+          <dd><StatusLabel tone="warning">{demoMode ? "Simulation only" : "Unavailable"}</StatusLabel></dd>
         </div>
       </dl>
       <p className="border-l-4 border-info pl-4 text-sm text-text-muted">
         Your declared location is only an unverified claim. It does not determine
-        eligibility. One Naija does not collect or hash NIN.
+        real eligibility. One Naija does not collect or hash NIN.
       </p>
       <Link
         href="/app/profile"

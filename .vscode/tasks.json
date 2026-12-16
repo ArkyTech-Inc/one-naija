@@ -9,6 +9,12 @@
       "group": "test"
     },
     {
+      "label": "Test local demo",
+      "type": "shell",
+      "command": "npm run test:demo",
+      "problemMatcher": []
+    },
+    {
       "label": "Typecheck",
       "type": "shell",
       "command": "npm run typecheck",
@@ -94,6 +100,12 @@
       "label": "Check diff whitespace",
       "type": "shell",
       "command": "git diff --check",
+      "problemMatcher": []
+    },
+    {
+      "label": "Next.js agent feedback instructions",
+      "type": "shell",
+      "command": "npx --no-install next internal agent-feedback-instructions",
       "problemMatcher": []
     },
     {

@@ -246,3 +246,15 @@ Copy this block for each new decision:
 - **Consequences:** Profile and claim ownership checks use the same server-verified Auth subject. User-facing requests cannot choose or change that subject.
 - **Revisit when:** A formally approved identity model changes the one-profile-per-Auth-user relationship.
 - **References:** [DATA_MODEL.md](DATA_MODEL.md) and [BACKEND_ARCHITECTURE_SPEC.md](BACKEND_ARCHITECTURE_SPEC.md).
+
+### DEC-024 — Provide an isolated local civic demo
+
+- **Status:** Accepted
+- **Decision owner:** Project owner
+- **Context:** The product owner wants a complete frontend demonstration before the identity-verification route and formal reporting backend are ready.
+- **Decision:** Permit a clearly labelled simulation only when `ONE_NAIJA_DEMO_MODE=true`, `NODE_ENV=development`, and `APP_URL` is an HTTP localhost origin. Confirmed-email sign-in may enter this demo; it does not mark identity or geography verified and does not change DEC-018 or authorize real civic access.
+- **Demo boundary:** Fictional sample feed items and user-created demo reports/status changes are browser-local only, scoped by the server-resolved Auth subject as a convenience, and never written to Supabase or sent to authorities. Local storage is not an authorization boundary and is not suitable for sensitive or real report data. Production and non-local origins remain fail-closed.
+- **Directory scope:** The intended demo directory shows source-reviewed Governor/Deputy Governor records for the user's declared State only. The FCT is not a State and must not be assigned a Governor/Deputy Governor. Names are not published without source references and review dates.
+- **Consequences:** Demo content and status transitions must be visibly labelled fictional. Email confirmation proves inbox control only. Verified profile fields, eligibility checks and formal reporting policies remain unchanged.
+- **Revisit when:** The demo is removed, an approved production verification route is implemented, or demo data handling changes.
+- **References:** [SECURITY_PRIVACY.md](SECURITY_PRIVACY.md), [PRODUCT_SPEC.md](PRODUCT_SPEC.md), and [FRONTEND_UX.md](FRONTEND_UX.md).

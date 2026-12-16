@@ -62,7 +62,7 @@ The browser is untrusted. The Next.js server is an enforcement layer, but Postgr
 - Use Supabase Auth with secure cookie-based SSR integration.
 - Use the current Supabase-recommended method to verify claims/user identity on the server. Do not trust a user object returned from an unvalidated session read for authorisation.
 - Protected pages may use a route guard/proxy for navigation and token refresh, but every Server Action, Route Handler and DAL function that returns or mutates private data must perform its own authentication and authorisation check.
-- Current code requires confirmed email, exposes only the owner's profile and onboarding status, and denies civic routes because identity and geographic verification are unavailable.
+- Current code requires confirmed email and exposes the owner's profile and onboarding status. DEC-024 adds a development-only, localhost-gated browser simulation; real civic data and reporting remain denied because identity and geographic verification are unavailable.
 - Next.js Server Actions are callable HTTP endpoints. Treat them like public API routes.
 - Do not accept `user_id`, role, verification status or authoritative area IDs as trusted browser input.
 - Resolve the authenticated profile server-side. Ineligible accounts may access only their own profile and approved onboarding/verification-status flows; deny private feed and report operations. Suspended or otherwise restricted accounts remain blocked from those operations under the suspension policy.
@@ -85,10 +85,11 @@ Expected route behaviour:
 
 - `/` serves the public landing page, not the feed and not a login-only splash screen.
 - `/auth/sign-up` creates a Supabase Auth account and requires email confirmation through the fixed `/auth/callback`.
-- `/auth/sign-in` authenticates the user and routes to `/onboarding/status`. Eligible sign-in may default to `/app/feed` only after a future approved verification workflow establishes eligibility.
+- `/auth/sign-in` authenticates the user and routes to `/onboarding/status`, except that the explicit DEC-024 local demo gate may route to its fictional `/app/feed` simulation.
 - `/app` redirects to `/app/feed`.
 - `/app/dashboard` is a distinct personal overview; `/app/feed` is the default destination after login.
 - Incomplete onboarding or unavailable/pending/failed eligibility redirects to the owner's onboarding/status page, not protected civic data.
+- DEC-024's local demo uses no civic database/report writes and does not change DEC-018. Its server-side gate must remain unavailable outside local development.
 - Signed-in users visiting sign-in/sign-up pages may be redirected according to account state, but must not bypass eligibility checks.
 - Never accept arbitrary external redirect destinations. Validate return paths as safe local paths.
 
