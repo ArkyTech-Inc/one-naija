@@ -74,12 +74,13 @@ No client-side map is required for the MVP. No representative portal is required
 
 Use OpenStad as a reference for clear civic-participation information architecture, navigation, modular sections, project/issue presentation and accessible interaction patterns. Do not copy its logo, brand assets, exact colours or layouts.
 
-One Naija's interface must be restrained, trustworthy, mobile-first and easy to navigate:
+One Naija's interface must be welcoming, trustworthy, mobile-first and easy to navigate. DEC-025 establishes the forest-green and navy palette, yellow CTA/focus treatment, pastel cards, larger rounded sections and a deliberately stacked mobile landing layout:
 
 - Clear page titles and plain language.
-- White/light neutral surfaces, deep navy actions, dark readable text and understated borders.
+- Deep forest-green brand panels, yellow primary CTAs, navy text and focus on light surfaces, readable natural/pastel backgrounds and strong control borders.
+- Rounded content surfaces and pill CTAs as documented in `DESIGN.md`; this supersedes the earlier small-radius-only rule.
 - No decorative gradients, glass effects, drop shadows, emoji, fake metrics, generic AI copy or unnecessary animation.
-- Responsive layouts that work at 360px and up, including desktop.
+- Responsive layouts that work at 360px and up, including a separately composed mobile landing hero and desktop split hero.
 - WCAG 2.2 AA as the target; visible keyboard focus, semantic HTML, form labels, good contrast and meaningful status text.
 - No maps on the client by default; present location as clear text.
 

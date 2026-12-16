@@ -2,11 +2,11 @@
 
 ## 1. Design intent
 
-**Character:** civic, clear, dependable, restrained and inclusive.
+**Character:** civic, clear, dependable, welcoming and inclusive.
 
-**Design principle:** function before decoration. The interface should feel like a well-run public service: clear labels, visible information, predictable controls and a strong sense of where the user is.
+**Design principle:** make civic participation feel approachable without compromising trust. Use strong hierarchy, forest-green structure, yellow actions, natural light surfaces and a deliberate mobile layout. Function, accurate information and predictable controls remain more important than decoration.
 
-One Naija should not look like a generic AI-generated SaaS dashboard or a political campaign website. Avoid visual noise and promotional language. The quality should come from spacing, typography, hierarchy, consistency and careful interaction design.
+One Naija should not look like a generic AI-generated SaaS dashboard or a political campaign website. Avoid visual noise, partisan colour coding and promotional language. Do not copy the supplied charity-site reference's words, claims, metrics or assets.
 
 ## 2. Reference analysis: OpenStad
 
@@ -24,63 +24,55 @@ Useful patterns to adapt:
 
 Extracted OpenStad homepage branding metadata included a white background, dark blue/ink text, a green accent, Ubuntu headings, system-style body text, small corner radii and no primary-button shadow. These are observations about the reference, not One Naija tokens. Do not copy the OpenStad logo, text, images, exact page composition or proprietary assets.
 
-## 3. One Naija design tokens
+## 3. One Naija design tokens (DEC-025)
 
 Treat these values as the initial project-owned design system. If user testing or contrast measurement shows a problem, update tokens centrally and record the change.
+
+DEC-025 supersedes the original navy/teal palette and small-radius component rules (including the earlier DEC-014 visual refinement). Earlier contrast ratios recorded in DEC-011/DEC-014 apply to the prior palette only; they are not current validation for these tokens.
 
 ### Colour
 
 | Token | Value | Usage |
 |---|---|---|
-| `--color-canvas` | `#FFFFFF` | Main page surface. |
-| `--color-surface-muted` | `#F3F5F7` | Section backgrounds, subtle panels, table striping. |
-| `--color-surface-teal` | `#EDF7F5` | Civic, educational and location-explanation sections. |
-| `--color-surface-warm` | `#F8F7F4` | Subtle warm-neutral section alternation. |
-| `--color-text` | `#111827` | Primary text. |
-| `--color-text-muted` | `#4B5563` | Secondary text, metadata. |
-| `--color-border` | `#D1D5DB` | Dividers, input borders, card outlines. |
-| `--color-border-strong` | `#6B7280` | Form controls and meaningful UI boundaries. |
-| `--color-primary` | `#002D62` | Primary actions, links and selected navigation. |
-| `--color-primary-hover` | `#001F46` | Hover/active primary state. |
-| `--color-accent` | `#0F766E` | Restrained secondary actions and civic accents. |
-| `--color-accent-hover` | `#0B5F5B` | Teal hover/active state. |
-| `--color-accent-strong` | `#075F5B` | Teal text on pale teal surfaces. |
-| `--color-focus` | `#F4B400` | Keyboard focus indicator on navy surfaces. |
+| `--color-canvas` | `#F7FAF6` | Main page surface. |
+| `--color-surface-muted` | `#EDF2EB` | Neutral section backgrounds and subtle panels. |
+| `--color-surface-teal` | `#E0F2E7` | Pastel green feature/location surfaces. |
+| `--color-surface-warm` | `#FBF3DB` | Pastel yellow and warm section surfaces. |
+| `--color-surface-peach` | `#F9E4DA` | Pastel secondary feature surface. |
+| `--color-surface-lime` | `#F0F5CF` | Pastel lime feature surface. |
+| `--color-text` | `#14231B` | Primary text on light surfaces. |
+| `--color-text-muted` | `#4B5D51` | Secondary text and metadata on light surfaces. |
+| `--color-border` | `#D4DED5` | Decorative dividers only. |
+| `--color-border-strong` | `#52685A` | Form controls and meaningful UI boundaries. |
+| `--color-primary` | `#0B3D2E` | Forest-green brand surfaces and primary links. |
+| `--color-primary-hover` | `#082F24` | Hover/active forest state. |
+| `--color-accent` | `#102A43` | Navy text and secondary actions. |
+| `--color-accent-hover` | `#0B2034` | Hover/active navy state. |
+| `--color-accent-strong` | `#102A43` | High-contrast navy text on pastel surfaces. |
+| `--color-focus` | `#F5E84B` | Yellow CTA and keyboard focus on dark surfaces. |
 | `--color-success` | `#166534` | Success text/state. |
 | `--color-warning` | `#854D0E` | Warning text/state. |
 | `--color-danger` | `#991B1B` | Error/destructive state. |
 | `--color-info` | `#1E40AF` | Informational state. |
 
-Do not communicate status by colour alone. Pair colour with a concise text label and, where useful, a non-decorative status marker. Validate actual text/background pairs with an automated contrast tool and manual review before release.
+Add a distinct `--color-navy` token (`#102A43`) for headings, secondary actions and focus outlines on light surfaces. `--color-focus` is not used as a text colour on light backgrounds.
+
+Do not communicate status by colour alone. Pair colour with a concise text label and, where useful, a non-decorative status marker. Use navy text on yellow primary CTAs, white text on forest panels, navy focus outlines on light surfaces and yellow focus outlines on forest/navy surfaces. Validate exact text/background pairs with an automated contrast tool and manual review before release.
 
 ### Contrast validation
 
 Measured WCAG contrast ratios for the core semantic combinations:
 
-| Foreground | Background | Ratio | Result |
-|---|---|---:|---|
-| `#111827` | `#FFFFFF` | 17.74:1 | AAA text |
-| `#4B5563` | `#FFFFFF` | 7.56:1 | AAA text |
-| `#002D62` | `#FFFFFF` | 13.53:1 | AAA text |
-| `#002D62` | `#F3F5F7` | 12.38:1 | AAA text |
-| `#FFFFFF` | `#002D62` | 13.53:1 | AAA text |
-| `#FFFFFF` | `#0F766E` | 5.47:1 | AA text |
-| `#075F5B` | `#EDF7F5` | 6.87:1 | AA text |
-| `#166534` | `#FFFFFF` | 7.13:1 | AA/AAA text |
-| `#166534` | `#F3F5F7` | 6.52:1 | AA/AAA text |
-| `#854D0E` | `#FFFFFF` | 6.85:1 | AA/AAA text |
-| `#854D0E` | `#F3F5F7` | 6.27:1 | AA text |
-| `#991B1B` | `#FFFFFF` | 8.31:1 | AA/AAA text |
-| `#991B1B` | `#F3F5F7` | 7.60:1 | AA/AAA text |
-| `#1E40AF` | `#FFFFFF` | 8.72:1 | AA/AAA text |
-| `#1E40AF` | `#F3F5F7` | 7.98:1 | AA/AAA text |
-| `#6B7280` | `#FFFFFF` | 4.83:1 | AA UI component boundary |
-| `#6B7280` | `#F3F5F7` | 4.42:1 | AA UI component boundary |
-| `#6B7280` | `#EDF7F5` | 4.43:1 | AA UI component boundary |
-| `#F4B400` | `#002D62` | 7.33:1 | Navy-surface focus indicator |
-| `#002D62` | `#FFFFFF` | 13.53:1 | Light-surface focus indicator |
+| Foreground | Background | Minimum |
+|---|---|---:|
+| `#102A43` | `#F5E84B` | 7:1 |
+| `#FFFFFF` | `#0B3D2E` | 7:1 |
+| `#102A43` | `#F7FAF6` | 7:1 |
+| `#4B5D51` | `#F7FAF6` | 4.5:1 |
+| `#52685A` control boundary | `#F7FAF6` | 3:1 |
+| `#F5E84B` focus indicator | `#0B3D2E` | 3:1 |
 
-The decorative `#D1D5DB` border remains unsuitable as a text-control boundary. Use `#6B7280` for input, select and other required control boundaries. Revalidate exact ratios if tokens change.
+These are minimum acceptance thresholds, not a substitute for checking each actual component state. Revalidate after token changes.
 
 ### Typography
 
@@ -95,6 +87,7 @@ Fallbacks are expected. Do not use a font that is not bundled or available. Use 
 
 | Role | Desktop starting size | Mobile starting size | Weight / line height |
 |---|---:|---:|---|
+| Landing display | 56–72px | 40–48px | 650–750 / 1.0–1.1 |
 | H1 | 36–40px | 30–34px | 650–700 / 1.15–1.25 |
 | H2 | 28–32px | 24–28px | 600–700 / 1.2–1.3 |
 | H3 | 20–24px | 20–22px | 600 / 1.3 |
@@ -115,27 +108,31 @@ Keep paragraph line length around 60–75 characters where practical. Avoid over
 
 ### Shape, border and depth
 
-- Functional controls: 2–4px radius maximum.
-- Main panels: square or 2px radius.
-- Borders: 1px solid `--color-border` for separation.
-- No decorative drop shadows.
-- No gradients, glassmorphism, frosted panels or background blur.
-- Do not create depth using arbitrary nested cards. Use typography, spacing and rules to group content.
+- Functional controls use a comfortable rounded-control radius (about 12px); primary CTAs may use a full pill shape.
+- Coherent feature cards use about 20px radius. Hero and major section panels use about 28px radius.
+- Keep radii consistent; do not nest multiple rounded containers without a clear hierarchy.
+- Borders: 1px solid `--color-border` for separation; use the stronger token for controls and keyboard-relevant boundaries.
+- No decorative drop shadows, gradients, glassmorphism, frosted panels or background blur.
+- Create hierarchy with typography, spacing and restrained surface colours, not unnecessary nested cards.
 
 ### Icons and imagery
 
 - Do not use emoji.
 - Do not add arbitrary illustrative SVGs, abstract blob art, generic AI images or decorative icon grids.
 - Prefer plain text labels. Use a small, consistent functional icon only when it improves recognition or compact navigation; provide an accessible name and do not make the icon the only label for a critical action.
-- Use real, relevant photography only when it helps a civic report or explains a real project. Do not use random stock photos as filler.
+- Use only real, relevant, licensed Nigerian photography from the asset registry. Never treat a generic stock photo as evidence of a One Naija project or community report.
+- Landing photo slots are documented in `docs/ASSET_SOURCES.md` and below. A slot is not permission to publish an image: record creator, source, licence, modification status and visible attribution before filling it.
+- Hero photo target: source image at least 1600×1200px, 4:3 crop, desktop display about 520×390 CSS px; mobile display full-width at 4:3 with a focal point that survives the crop. Existing Lagos photo only; keep its visible CC BY-SA 2.0 attribution.
+- Future community context slot: source at least 1200×900px, 4:3 crop, desktop about 480×360 CSS px, mobile full-width; use only with a documented permission/licence and contextual attribution. Do not fill until reviewed.
+- Future report-process slot: optional genuine product screenshot, minimum 1200px wide, responsive 16:10 crop; remove personal data and record its source/consent. No fabricated interface screenshot or user content.
 - Maps are not required for the MVP; use clearly labelled State/LGA text.
 
 ## 4. Component styling contract
 
 ### Buttons
 
-- Primary: deep navy fill, white text, compact but comfortable shape.
-- Secondary: white/light surface, navy or dark text, 1px border.
+- Primary CTA: yellow fill, navy text, clear hover state and pill shape.
+- Secondary: light surface, navy text and a visible border; forest-green filled actions use white text only when contrast is verified.
 - Destructive: use clear text and a danger colour; require confirmation for irreversible actions.
 - Disabled: distinguish clearly, do not reduce contrast to unreadable levels.
 - Minimum tap target should aim for 44×44 CSS pixels. Where WCAG exceptions apply, still prefer comfortable targets.
@@ -184,6 +181,8 @@ No decorative animation. Interaction feedback should be immediate. If a motion e
 - [ ] Keyboard focus is visible and not obscured.
 - [ ] Text/background contrast meets WCAG 2.2 AA requirements.
 - [ ] Controls have visible labels and comfortable touch targets.
+- [ ] Landing layout has an intentional mobile composition at 360px and 390px, not only a scaled desktop grid.
+- [ ] Image slots have approved sources, dimensions/crop guidance, licensing and attribution.
 - [ ] Loading, empty, error, success and disabled states are designed.
 - [ ] No fake content or decorative content that competes with the task.
 - [ ] The design is recognisably One Naija, not a clone of OpenStad.

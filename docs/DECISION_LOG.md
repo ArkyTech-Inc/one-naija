@@ -133,7 +133,7 @@ Copy this block for each new decision:
 
 ### DEC-014 — Navy and restrained teal visual refinement
 
-- **Status:** Accepted
+- **Status:** Superseded by DEC-025
 - **Date:** 2026-12-14
 - **Decision owner:** Project owner
 - **Context:** The Phase 1 landing page and application shell were structurally complete but visually plain, and the design needed stronger section distinction without replacing the working page composition.
@@ -258,3 +258,17 @@ Copy this block for each new decision:
 - **Consequences:** Demo content and status transitions must be visibly labelled fictional. Email confirmation proves inbox control only. Verified profile fields, eligibility checks and formal reporting policies remain unchanged.
 - **Revisit when:** The demo is removed, an approved production verification route is implemented, or demo data handling changes.
 - **References:** [SECURITY_PRIVACY.md](SECURITY_PRIVACY.md), [PRODUCT_SPEC.md](PRODUCT_SPEC.md), and [FRONTEND_UX.md](FRONTEND_UX.md).
+
+### DEC-025 — Forest-green civic visual system
+
+- **Status:** Accepted
+- **Date:** 2026-12-16
+- **Decision owner:** Project owner
+- **Context:** The current compact navy/teal visual language does not match the approved landing-page inspiration. The public website and demo dashboard need a more welcoming, recognisable civic identity while retaining accessibility and product trust.
+- **Options considered:** Keep the existing square navy interface; adopt the supplied image's full charity-site styling; or adapt its forest-green, yellow-action and pastel-surface cues to One Naija's civic content.
+- **Decision:** Adopt a One Naija-owned visual system: deep forest-green primary surfaces, navy text/action/focus contrast, yellow primary CTAs and focus rings on dark surfaces, light natural canvas, pastel feature surfaces, generously rounded content panels/cards, and pill-shaped primary CTAs. Use a distinct mobile-first landing composition rather than simply shrinking the desktop hero. Extend the palette and panel hierarchy to the local demo dashboard.
+- **Accessibility and content constraints:** On light surfaces, use navy focus outlines; on forest-green/navy surfaces, use yellow focus outlines. Yellow CTA backgrounds use navy text. Validate all semantic foreground/background pairs for WCAG 2.2 AA before release. Preserve visible labels, 44px target heights, readable status text, reduced-motion support and narrow viewport usability. Do not copy the reference site's words, assets, metrics, or charity claims; One Naija must not add unsupported statistics or political signalling.
+- **Imagery:** Keep the existing asset registry. The currently approved 2008 Lagos photograph may fill the landing hero slot only with visible attribution and its CC BY-SA 2.0 link. Future Nigerian-photo slots must specify intended subject, placement, desktop/mobile crop, source, creator, licence, modification status and attribution before an image is added. Do not substitute generic stock/AI imagery or treat a placeholder as an actual One Naija pilot.
+- **Consequences:** Supersedes the 2–4px maximum-radius and no-pill-button constraints in `docs/DESIGN.md` for the public site and demo application. Functional fields and controls use a comfortable rounded-control radius; coherent sections/cards use larger radii. Existing route, privacy, verification, RLS and demo-data boundaries remain unchanged.
+- **Revisit when:** Contrast or usability testing identifies problems, or product research establishes a clearer user-tested visual direction.
+- **References:** [DESIGN.md](DESIGN.md), [FRONTEND_UX.md](FRONTEND_UX.md), and the owner-provided landing-page inspiration image.

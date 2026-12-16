@@ -5,121 +5,204 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "One Naija",
   description:
-    "One Naija is a civic reporting platform in development for raising and following local issues in a verified Local Government Area.",
+    "A civic reporting platform in development for raising and following local issues in Nigerian communities.",
 };
-
-const sectionClass = "mx-auto max-w-[1200px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8";
 
 const features = [
   {
-    title: "A local feed",
-    copy: "Planned LGA-focused participation so residents can find issues affecting the same area.",
+    title: "A local civic feed",
+    copy: "A planned space to find issues in the same community, rather than losing local concerns in a general timeline.",
+    surface: "bg-surface-teal",
   },
   {
-    title: "Structured reports",
-    copy: "Record a clear title, description and category instead of losing local concerns in a general timeline.",
+    title: "Structured issue reports",
+    copy: "Record a clear title, description and category so a concern has a useful, readable format.",
+    surface: "bg-surface-lime",
   },
   {
-    title: "Status updates",
-    copy: "Follow submitted, acknowledged, under-review and resolved status changes through an evidence trail.",
+    title: "Updates you can follow",
+    copy: "Track a report through clearly named statuses without implying that an authority has responded.",
+    surface: "bg-surface-peach",
   },
   {
-    title: "Privacy controls",
-    copy: "Separate account authentication from identity eligibility and keep location participation LGA-scoped.",
+    title: "Privacy by design",
+    copy: "Keep account access, identity checks and location membership separate. No real NIN collection is planned.",
+    surface: "bg-surface-warm",
   },
 ];
 
+const steps = [
+  {
+    number: "01",
+    title: "Create an account",
+    copy: "Confirm your email address. This proves inbox access only; it does not verify identity or residency.",
+  },
+  {
+    number: "02",
+    title: "Complete eligibility",
+    copy: "An approved identity and geographic verification process is still a prerequisite for real civic participation.",
+  },
+  {
+    number: "03",
+    title: "Participate locally",
+    copy: "When eligibility is available, residents can raise local concerns and follow sourced updates in their area.",
+  },
+];
+
+const offices = [
+  "LGA executive",
+  "State Assembly",
+  "House of Representatives",
+  "Senator",
+  "Governor / Deputy Governor",
+];
+
+const lifecycle = [
+  ["Submitted", "A structured issue is recorded."],
+  ["Acknowledged", "A review or update is recorded."],
+  ["Under review", "The next stage is explained."],
+  ["Resolved", "Evidence supports a completed outcome."],
+];
+
+const faqs = [
+  [
+    "Who can join?",
+    "Account access is available for testing, but real civic participation requires approved identity and geographic eligibility.",
+  ],
+  [
+    "Does choosing an LGA verify where I live?",
+    "No. A selected area is an unverified claim. It cannot grant real feed or reporting access.",
+  ],
+  [
+    "Who can see reports?",
+    "Visibility rules for formal reports must be settled and enforced before real report data is accepted.",
+  ],
+  [
+    "Will an official respond?",
+    "No response is guaranteed. One Naija should distinguish citizen reports from verified institutional updates.",
+  ],
+];
+
+const sectionClass = "mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-20 lg:px-8";
+const ctaClass =
+  "inline-flex min-h-12 items-center justify-center rounded-pill bg-focus px-6 py-3 text-center font-bold text-navy transition-colors hover:bg-yellow-300";
+const secondaryClass =
+  "inline-flex min-h-12 items-center justify-center rounded-pill border border-current px-6 py-3 text-center font-semibold transition-colors";
+
 export default function HomePage() {
   return (
-    <>
-      <section className="border-b border-border bg-surface-muted">
-        <div className={sectionClass}>
-          <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,.65fr)]">
-            <div>
-              <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-primary">
-                Civic participation for Nigerian communities
-              </p>
-              <h1 className="max-w-[700px] text-h1 font-bold text-text">
-                A clearer way to raise and follow the issues affecting your community.
-              </h1>
-              <p className="mt-5 max-w-[680px] text-lg text-text-muted">
-                One Naija is in development as a place for residents to report local concerns,
-                follow updates and take part in a civic space organised around their Local Government Area.
-              </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  href="/auth/sign-up"
-                  className="inline-flex min-h-11 items-center justify-center rounded-sm bg-primary px-5 py-3 text-center font-semibold text-white hover:bg-primary-hover"
-                >
-                  Create an account
-                </Link>
-                <Link
-                  href="#how-it-works"
-                  className="inline-flex min-h-11 items-center justify-center rounded-sm border border-border bg-canvas px-5 py-3 text-center font-semibold text-primary"
-                >
-                  How it works
-                </Link>
-              </div>
-            </div>
-            <aside aria-label="Community context and project status" className="overflow-hidden border border-border bg-canvas">
-              <Image
-                src="/images/lagos-community.jpg"
-                alt="A Lagos street scene showing daily community life"
-                width={1600}
-                height={1200}
-                sizes="(max-width: 1024px) 100vw, 390px"
-                className="h-auto w-full"
-                priority
-              />
-              <p className="px-5 pt-4 text-xs text-text-muted">
-                Photo by oneVillage Initiative (2008), used without modification under{" "}
-                <a
-                  href="https://creativecommons.org/licenses/by-sa/2.0/"
-                  className="font-medium text-primary underline"
-                  rel="license"
-                >
-                  CC BY-SA 2.0
-                </a>
-                .{" "}
-                <a
-                  href="https://commons.wikimedia.org/wiki/File:2008_street_Lagos_Nigeria_3057721743.jpg"
-                  className="font-medium text-primary underline"
-                >
-                  View on Wikimedia Commons
-                </a>
-                .
-              </p>
-              <div className="p-5">
-                <p className="text-sm font-semibold text-accent-strong">Development status</p>
-                <p className="mt-2 text-sm text-text-muted">
-                  Accounts, identity verification and constituency feeds are not open yet.
-                  Public officeholder names are not published on this page.
+    <div className="overflow-hidden bg-canvas">
+      <section className="mx-auto max-w-[1440px] px-3 pt-3 sm:px-5 sm:pt-5">
+        <div className="on-primary overflow-hidden rounded-panel bg-primary">
+          <div className="mx-auto max-w-[1200px] px-5 pb-10 pt-5 sm:px-8 sm:pb-14 sm:pt-8 lg:px-12 lg:pb-16">
+            <div className="grid items-center gap-9 lg:grid-cols-[minmax(0,1.05fr)_minmax(360px,.95fr)] lg:gap-12">
+              <div className="order-1">
+                <p className="text-sm font-bold uppercase tracking-[0.12em] text-focus">
+                  Civic participation, rooted locally
+                </p>
+                <h1 className="mt-5 max-w-[720px] text-[clamp(2.6rem,8vw,5.25rem)] font-bold leading-[0.99] tracking-[-0.045em] text-white">
+                  Local issues deserve a clearer voice.
+                </h1>
+                <p className="mt-5 max-w-[620px] text-base text-on-primary-muted sm:text-lg">
+                  One Naija is being built to help people raise local concerns,
+                  follow updates and take part in civic life around their
+                  community.
+                </p>
+                <div className="mt-8 flex flex-col gap-3 min-[480px]:flex-row">
+                  <Link href="/auth/sign-up" className={ctaClass}>
+                    Create an account
+                  </Link>
+                  <Link
+                    href="#how-it-works"
+                    className={`${secondaryClass} border-white/50 text-white hover:bg-white/10`}
+                  >
+                    See how it works
+                  </Link>
+                </div>
+                <p className="mt-5 max-w-[580px] text-sm text-on-primary-muted">
+                  Development preview. Email confirmation does not verify
+                  identity or residency; real civic access is not available.
                 </p>
               </div>
-            </aside>
+
+              <figure className="order-2 min-w-0">
+                <div className="overflow-hidden rounded-card bg-surface-muted">
+                  <Image
+                    src="/images/flagboi.jpg"
+                    alt="Flagboi walking with the Nigerian flag on his shoulder"
+                    width={1600}
+                    height={1200}
+                    sizes="(max-width: 1023px) calc(100vw - 40px), 520px"
+                    className="aspect-[4/3] w-full object-cover"
+                    priority
+                  />
+                </div>
+
+              </figure>
+            </div>
+
+            <div className="mt-10 grid gap-3 border-t border-white/20 pt-6 sm:grid-cols-3 sm:gap-6">
+              <div>
+                <p className="text-sm font-semibold text-on-primary-muted">Built for local relevance</p>
+                <p className="mt-1 font-bold text-white">Community-first</p>
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-on-primary-muted">Accountability without promises</p>
+                <p className="mt-1 font-bold text-white">Updates with context</p>
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-on-primary-muted">Trust is part of the product</p>
+                <p className="mt-1 font-bold text-white">Privacy-conscious by design</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       <section className={sectionClass} aria-labelledby="purpose-heading">
-        <div className="max-w-[760px]">
-          <h2 id="purpose-heading" className="text-h2 font-bold">Built around one useful question</h2>
-          <p className="mt-4 text-lg text-text-muted">
-            What local issue needs a clear record and who is responsible for helping it move forward?
-            One Naija is intended to make that record understandable, reviewable and relevant to the
-            citizen&apos;s own LGA.
+        <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(260px,.7fr)] md:items-end">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.12em] text-primary">
+              Why One Naija
+            </p>
+            <h2 id="purpose-heading" className="mt-3 max-w-[780px] text-h1 font-bold leading-tight text-navy">
+              Make local concerns easier to raise, understand and follow.
+            </h2>
+          </div>
+          <p className="max-w-[540px] text-text-muted">
+            Important neighbourhood issues can be hard to track in a broad
+            public conversation. One Naija is designed around clear reports,
+            relevant local context and updates that do not overstate what has
+            happened.
           </p>
         </div>
       </section>
 
-      <section className="border-y border-border bg-surface-muted" aria-labelledby="features-heading">
+      <section
+        className="bg-surface-muted"
+        aria-labelledby="features-heading"
+      >
         <div className={sectionClass}>
-          <h2 id="features-heading" className="text-h2 font-bold">Planned MVP features</h2>
-          <div className="mt-8 grid gap-px overflow-hidden border border-border bg-border sm:grid-cols-2">
+          <div className="max-w-[700px]">
+            <p className="text-sm font-bold uppercase tracking-[0.12em] text-primary">
+              The experience
+            </p>
+            <h2 id="features-heading" className="mt-3 text-h2 font-bold text-navy">
+              Useful tools for community participation
+            </h2>
+            <p className="mt-3 text-text-muted">
+              These are planned capabilities. Real identity verification and
+              backend reporting are not open yet.
+            </p>
+          </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:gap-5">
             {features.map((feature) => (
-              <article key={feature.title} className="bg-canvas p-5 sm:p-6">
-                <h3 className="text-h3 font-semibold">{feature.title}</h3>
-                <p className="mt-2 text-text-muted">{feature.copy}</p>
+              <article
+                key={feature.title}
+                className={`${feature.surface} min-h-[210px] rounded-card p-6 sm:p-8`}
+              >
+                <h3 className="text-h3 font-bold text-navy">{feature.title}</h3>
+                <p className="mt-3 max-w-[480px] text-text-muted">{feature.copy}</p>
               </article>
             ))}
           </div>
@@ -127,109 +210,171 @@ export default function HomePage() {
       </section>
 
       <section id="how-it-works" className={sectionClass} aria-labelledby="how-heading">
-        <h2 id="how-heading" className="text-h2 font-bold">How it will work</h2>
-        <ol className="mt-8 grid gap-6 md:grid-cols-3">
-          {[
-            ["Create an account", "Authentication will create an account, but will not by itself verify your residence or unlock local participation."],
-            ["Complete eligibility", "A later onboarding flow will explain the approved verification process and location evidence before granting access."],
-            ["Participate locally", "Eligible residents will be able to submit reports and follow updates in their server-verified LGA feed."],
-          ].map(([title, copy], index) => (
-            <li key={title} className="border-t-2 border-primary pt-4">
-              <p className="text-sm font-semibold text-primary">Step {index + 1}</p>
-              <h3 className="mt-2 text-h3 font-semibold">{title}</h3>
-              <p className="mt-2 text-text-muted">{copy}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-6 border-l-4 border-warning pl-4 text-sm text-text-muted">
-          Not open yet: the production verification provider and account flows are still blocked by
-          legal, privacy and implementation decisions.
-        </p>
-      </section>
-
-      <section className="border-y border-border bg-surface-teal" aria-labelledby="location-heading">
-        <div className={sectionClass}>
-          <h2 id="location-heading" className="text-h2 font-bold">Why the LGA is the boundary</h2>
-          <p className="mt-4 max-w-[760px] text-text-muted">
-            The Local Government Area gives the pilot a clear community scope. It is separate from
-            physical polling units and representation jurisdictions. Selecting or typing an LGA will
-            not prove eligibility; the authoritative LGA will come from an approved, server-checked profile.
+        <div className="rounded-panel bg-surface-warm p-6 sm:p-10 lg:p-12">
+          <div className="max-w-[700px]">
+            <p className="text-sm font-bold uppercase tracking-[0.12em] text-primary">
+              A clear path
+            </p>
+            <h2 id="how-heading" className="mt-3 text-h2 font-bold text-navy">
+              How participation is intended to work
+            </h2>
+          </div>
+          <ol className="mt-8 grid gap-6 md:grid-cols-3 md:gap-8">
+            {steps.map((step) => (
+              <li key={step.number} className="border-t-2 border-primary pt-4">
+                <p className="text-sm font-bold text-primary">{step.number}</p>
+                <h3 className="mt-2 text-h3 font-bold text-navy">{step.title}</h3>
+                <p className="mt-2 text-text-muted">{step.copy}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-8 rounded-control border border-warning/40 bg-white/70 p-4 text-sm text-warning">
+            Identity and geographic verification are not available. The local
+            demo is a separate simulation and does not establish eligibility.
           </p>
         </div>
       </section>
 
-      <section id="public-offices" className={sectionClass} aria-labelledby="offices-heading">
-        <h2 id="offices-heading" className="text-h2 font-bold">Public offices serving your area</h2>
-        <p className="mt-4 max-w-[760px] text-text-muted">
-          The future verified app may show a compact, sourced directory for the user&apos;s area:
-          LGA executive, State Assembly, House of Representatives, Senator, and Governor and
-          Deputy Governor where records are confirmed.
-        </p>
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {["LGA executive", "State Assembly", "House of Representatives", "Senator", "Governor / Deputy Governor"].map((office) => (
-            <li key={office} className="border-l-2 border-border pl-4 text-sm font-semibold">
-              {office}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-6 text-sm text-text-muted">
-          Coverage will be partial at first. No officeholder name or incumbent status is published
-          here until it is human-reviewed and has a source and effective date.
-        </p>
-      </section>
-
-      <section id="privacy-and-trust" className="border-y border-border bg-surface-muted" aria-labelledby="privacy-heading">
+      <section
+        className="on-primary bg-primary"
+        aria-labelledby="location-heading"
+      >
         <div className={sectionClass}>
-          <h2 id="privacy-heading" className="text-h2 font-bold">Privacy and trust principles</h2>
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
-            <p className="text-text-muted">
-              The platform is designed to collect only information needed for account access and
-              participation. Identity data, location membership and civic activity will be treated
-              separately, and no real NIN collection or fake verification is planned.
-            </p>
-            <p className="text-text-muted">
-              One Naija is not presented as an official government service. Official responses should
-              remain distinguishable from citizen comments and moderator notices. A privacy notice
-              will be published before personal-data collection begins.
-            </p>
+          <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(280px,.65fr)] md:items-center">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.12em] text-focus">
+                Local by design
+              </p>
+              <h2 id="location-heading" className="mt-3 text-h2 font-bold text-white">
+                A community scope should mean something.
+              </h2>
+              <p className="mt-4 max-w-[720px] text-on-primary-muted">
+                The planned participation model is organised around a verified
+                Local Government Area. Physical geography stays distinct from
+                electoral constituencies and other representation boundaries.
+                Selecting an area does not prove residency.
+              </p>
+            </div>
+            <div className="rounded-card bg-white/10 p-6 text-white">
+              <p className="font-bold">What the location selection is</p>
+              <p className="mt-2 text-sm text-on-primary-muted">
+                An unverified account claim that can help explain the intended
+                local experience.
+              </p>
+              <p className="mt-5 font-bold">What it is not</p>
+              <p className="mt-2 text-sm text-on-primary-muted">
+                Proof of identity, residency or permission to access real
+                reports.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="border-y border-border bg-surface-warm" aria-labelledby="lifecycle-heading">
-        <div className={sectionClass}>
-        <h2 id="lifecycle-heading" className="text-h2 font-bold">What a report lifecycle looks like</h2>
-        <p className="mt-3 text-sm text-text-muted">
-          Illustrative example only. A report can remain unacknowledged and One Naija cannot guarantee a government response.
+      <section id="public-offices" className={sectionClass} aria-labelledby="offices-heading">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1fr)]">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.12em] text-primary">
+              Know Your Reps
+            </p>
+            <h2 id="offices-heading" className="mt-3 text-h2 font-bold text-navy">
+              Public offices, connected to the right jurisdiction.
+            </h2>
+            <p className="mt-4 text-text-muted">
+              The planned directory will show relevant officeholders only when
+              a jurisdiction mapping and source-reviewed record are available.
+              No names or incumbent claims are published here.
+            </p>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {offices.map((office, index) => (
+              <li
+                key={office}
+                className={`rounded-card p-5 font-semibold text-navy ${index % 2 === 0 ? "bg-surface-teal" : "bg-surface-lime"
+                  }`}
+              >
+                {office}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="mt-6 max-w-[760px] text-sm text-text-muted">
+          Full representation mappings, sources and verification dates belong
+          with each published record. State-level information alone cannot
+          determine every elected representative.
         </p>
-        <ol className="mt-6 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            ["Submitted", "A structured report is recorded."],
-            ["Acknowledged", "The report or its status has been reviewed."],
-            ["Under review", "A named update or evidence trail explains the next stage."],
-            ["Resolved", "Evidence supports a completed outcome; not every report reaches this state."],
-          ].map(([title, copy]) => (
-            <li key={title} className="bg-canvas p-5">
-              <h3 className="font-semibold">{title}</h3>
+      </section>
+
+      <section id="privacy-and-trust" className="bg-surface-teal" aria-labelledby="privacy-heading">
+        <div className={sectionClass}>
+          <div className="rounded-panel bg-canvas p-6 sm:p-10">
+            <p className="text-sm font-bold uppercase tracking-[0.12em] text-primary">
+              Trust and privacy
+            </p>
+            <h2 id="privacy-heading" className="mt-3 text-h2 font-bold text-navy">
+              Clear boundaries are part of good civic design.
+            </h2>
+            <div className="mt-6 grid gap-6 md:grid-cols-2">
+              <p className="text-text-muted">
+                Account authentication, identity eligibility and geographic
+                membership are separate. One Naija does not collect or hash
+                real NINs, and email confirmation is not identity verification.
+              </p>
+              <p className="text-text-muted">
+                One Naija is not an official government service. Official
+                responses must remain distinguishable from reports and
+                moderation notices. Privacy and legal review are required
+                before production onboarding.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className={sectionClass} aria-labelledby="lifecycle-heading">
+        <div className="max-w-[700px]">
+          <p className="text-sm font-bold uppercase tracking-[0.12em] text-primary">
+            Follow the record
+          </p>
+          <h2 id="lifecycle-heading" className="mt-3 text-h2 font-bold text-navy">
+            A report lifecycle with honest status labels
+          </h2>
+          <p className="mt-3 text-text-muted">
+            Illustrative only. A report may remain unacknowledged, and One
+            Naija cannot guarantee a government response.
+          </p>
+        </div>
+        <ol className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {lifecycle.map(([title, copy], index) => (
+            <li
+              key={title}
+              className={`rounded-card p-5 ${index % 2 === 0 ? "bg-surface-lime" : "bg-surface-peach"
+                }`}
+            >
+              <p className="text-sm font-bold text-primary">0{index + 1}</p>
+              <h3 className="mt-2 font-bold text-navy">{title}</h3>
               <p className="mt-2 text-sm text-text-muted">{copy}</p>
             </li>
           ))}
         </ol>
-        </div>
       </section>
 
-      <section id="faq" className="border-y border-border bg-surface-muted" aria-labelledby="faq-heading">
+      <section id="faq" className="bg-surface-muted" aria-labelledby="faq-heading">
         <div className={sectionClass}>
-          <h2 id="faq-heading" className="text-h2 font-bold">Frequently asked questions</h2>
+          <div className="max-w-[720px]">
+            <p className="text-sm font-bold uppercase tracking-[0.12em] text-primary">
+              Answers, plainly
+            </p>
+            <h2 id="faq-heading" className="mt-3 text-h2 font-bold text-navy">
+              Frequently asked questions
+            </h2>
+          </div>
           <div className="mt-6 divide-y divide-border border-y border-border">
-            {[
-              ["Who can join?", "Account creation and eligibility are not open yet. They will require a supported identity and LGA eligibility process."],
-              ["Why does location matter?", "A verified LGA keeps civic participation locally relevant and must be established by the server, not by a form selection alone."],
-              ["Who can see reports?", "Only the citizen community scope and moderation rules approved for each report will apply. The exact privacy rules must be documented before launch."],
-              ["Will officials respond?", "No response is guaranteed. The platform may track acknowledgements and case updates without misrepresenting the outcome."],
-            ].map(([question, answer]) => (
-              <details key={question} className="group bg-canvas px-5 py-4">
-                <summary className="cursor-pointer font-semibold">{question}</summary>
+            {faqs.map(([question, answer]) => (
+              <details key={question} className="group px-2 py-5 sm:px-4">
+                <summary className="cursor-pointer rounded-control font-semibold text-navy">
+                  {question}
+                </summary>
                 <p className="mt-3 max-w-[760px] text-text-muted">{answer}</p>
               </details>
             ))}
@@ -238,27 +383,30 @@ export default function HomePage() {
       </section>
 
       <section className={sectionClass} aria-labelledby="closing-heading">
-        <div className="border border-primary p-6 sm:p-8">
-          <h2 id="closing-heading" className="text-h2 font-bold">Follow local issues with a clearer record</h2>
-          <p className="mt-3 max-w-[680px] text-text-muted">
-            Account access is still under development. You can review the platform plan here in the meantime.
+        <div className="on-primary rounded-panel bg-primary p-6 sm:p-10 lg:p-12">
+          <p className="text-sm font-bold uppercase tracking-[0.12em] text-focus">
+            One Naija
           </p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/auth/sign-up"
-              className="inline-flex min-h-11 items-center justify-center rounded-sm bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-hover"
-            >
+          <h2 id="closing-heading" className="mt-3 max-w-[760px] text-h2 font-bold text-white">
+            Help make local issues easier to see and follow.
+          </h2>
+          <p className="mt-3 max-w-[680px] text-on-primary-muted">
+            Create an account to explore the local demo. It does not verify
+            identity or submit real reports.
+          </p>
+          <div className="mt-7 flex flex-col gap-3 min-[480px]:flex-row">
+            <Link href="/auth/sign-up" className={ctaClass}>
               Create an account
             </Link>
             <Link
               href="/auth/sign-in"
-              className="inline-flex min-h-11 items-center justify-center rounded-sm border border-border px-5 py-3 font-semibold text-primary"
+              className={`${secondaryClass} border-white/50 text-white hover:bg-white/10`}
             >
               Sign in
             </Link>
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

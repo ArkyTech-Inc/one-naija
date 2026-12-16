@@ -20,10 +20,10 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
               One Naija
             </Link>
             <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-2">
-              <Link href="#how-it-works" className="hover:text-primary">How it works</Link>
-              <Link href="#public-offices" className="hover:text-primary">Public offices</Link>
-              <Link href="#privacy-and-trust" className="hover:text-primary">Privacy and trust</Link>
-              <Link href="#faq" className="hover:text-primary">FAQ</Link>
+              <Link href="#how-it-works" className="hover:text-navy">How it works</Link>
+              <Link href="#public-offices" className="hover:text-navy">Public offices</Link>
+              <Link href="#privacy-and-trust" className="hover:text-navy">Privacy and trust</Link>
+              <Link href="#faq" className="hover:text-navy">FAQ</Link>
             </nav>
           </div>
         </div>

@@ -17,6 +17,7 @@ Shared goals:
 - Work well on small screens, low-cost Android devices and variable mobile networks.
 - Avoid dashboard clutter. Use progressive disclosure only when it reduces cognitive load.
 - Keep public and authenticated navigation distinct; do not expose app-only navigation to signed-out visitors.
+- Use the DEC-025 forest-green, navy and yellow visual system with a genuinely stacked mobile landing composition, pastel feature surfaces, large rounded content panels and pill primary CTAs. Maintain the independent protected-app navigation and extend the palette to the dashboard without presenting fictional statistics as real civic outcomes.
 
 ## 2. Information architecture and route map
 
@@ -70,6 +71,8 @@ This is the intended route shape, not a requirement to create every page in one 
 - Help or FAQ.
 - Sign in.
 - One visually prominent **Create an account** action.
+
+The public landing page adapts the owner-provided visual inspiration without copying its charity-specific claims, wording, layout details or assets. Desktop uses a forest-green split hero with the existing licensed community photo; mobile uses a text-first vertical hero with the image below its actions, followed by single-column pastel feature cards. Preserve visible photo attribution. Future photo placements must use the labelled slots and source/licence rules in `docs/DESIGN.md` and `docs/ASSET_SOURCES.md`.
 
 The public header should remain compact. On mobile, collapse the same navigation into an accessible menu with a clear sign-in link and account-creation action. Do not add unrelated pages or dropdown layers without a real content need.
 
@@ -175,6 +178,7 @@ Do not use fake user counts, impact figures, testimonials, partner logos, partic
 - Optionally show recent updates relevant to the user's own reports or LGA, with clear labels and dates.
 - Keep the dashboard useful when the user has no reports yet; provide a direct first action.
 - Do not create a wall of statistic cards or duplicate the full feed on the dashboard.
+- Under DEC-025, use a compact forest-green welcome panel with a yellow primary action, then a small number of pastel grouped summaries and clear secondary navigation. In demo mode, label account-local report counts as browser-local simulations; never present them as community impact or real civic activity.
 
 ### Local feed (`/app/feed`)
 

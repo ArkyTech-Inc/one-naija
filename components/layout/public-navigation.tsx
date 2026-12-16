@@ -49,13 +49,13 @@ export function PublicNavigation() {
         <div className="hidden items-center gap-2 md:flex">
           <Link
             href="/auth/sign-in"
-            className="inline-flex min-h-11 items-center rounded-sm px-3 py-2 text-sm font-semibold text-primary hover:bg-surface-muted"
+            className="inline-flex min-h-11 items-center rounded-control px-3 py-2 text-sm font-semibold text-navy hover:bg-surface-muted"
           >
             Sign in
           </Link>
           <Link
             href="/auth/sign-up"
-            className="inline-flex min-h-11 items-center rounded-sm bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary-hover"
+            className="inline-flex min-h-11 items-center rounded-pill bg-focus px-5 py-2 text-sm font-bold text-navy hover:bg-yellow-300"
           >
             Create an account
           </Link>
@@ -63,7 +63,7 @@ export function PublicNavigation() {
         <button
           ref={menuButtonRef}
           type="button"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border border-border-strong px-3 text-sm font-semibold text-primary md:hidden"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control border border-border-strong px-3 text-sm font-semibold text-navy md:hidden"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
           aria-controls="mobile-public-navigation"
@@ -83,7 +83,7 @@ export function PublicNavigation() {
             <Link
               key={item.href}
               href={item.href}
-              className="flex min-h-11 items-center rounded-sm px-3 font-medium text-text-muted hover:bg-surface-muted hover:text-primary"
+              className="flex min-h-11 items-center rounded-control px-3 font-medium text-text-muted hover:bg-surface-muted hover:text-navy"
               onClick={() => setMenuOpen(false)}
             >
               {item.label}
@@ -91,14 +91,14 @@ export function PublicNavigation() {
           ))}
           <Link
             href="/auth/sign-in"
-            className="flex min-h-11 items-center rounded-sm px-3 font-semibold text-primary hover:bg-surface-muted"
+            className="flex min-h-11 items-center rounded-control px-3 font-semibold text-navy hover:bg-surface-muted"
             onClick={() => setMenuOpen(false)}
           >
             Sign in
           </Link>
           <Link
             href="/auth/sign-up"
-            className="flex min-h-11 items-center justify-center rounded-sm bg-primary px-3 text-center font-semibold text-white hover:bg-primary-hover"
+            className="flex min-h-11 items-center justify-center rounded-pill bg-focus px-3 text-center font-bold text-navy hover:bg-yellow-300"
             onClick={() => setMenuOpen(false)}
           >
             Create an account
